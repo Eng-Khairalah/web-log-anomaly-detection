@@ -1,0 +1,537 @@
+{
+  "artifact_version": "1",
+  "model_version": "1.0.0-extended-candidate",
+  "profile": "extended-http-v1",
+  "feature_schema_version": "1.1",
+  "model_family": "IsolationForest",
+  "candidate_status": "M11 aday modeli; varsayılan tahminci değiştirilmedi; açık seçim gerekir",
+  "trained_at_utc": "2026-12-16T20:19:13+00:00",
+  "score_definition": "anomaly_score = -IsolationForest.score_samples(X); larger = more anomalous; is_anomaly = anomaly_score > threshold",
+  "threshold_direction": "greater_than",
+  "threshold": 0.5074613315569155,
+  "threshold_scheme": "method_aware",
+  "threshold_calibration": {
+    "policy": "maximize_validation_f1_subject_to_fpr_budget",
+    "target_fpr": 0.05,
+    "threshold": 0.5074613315569155,
+    "decision_rule": "anomaly iff score > threshold (strict)",
+    "validation_normal_rows": 8004,
+    "validation_anomalous_rows": 5168,
+    "validation_tp": 3074,
+    "validation_fp": 375,
+    "validation_fn": 2094,
+    "validation_tn": 7629,
+    "validation_precision": 0.8912728327051319,
+    "validation_recall": 0.5948142414860681,
+    "validation_fpr": 0.04685157421289355,
+    "validation_f1_score": 0.7134733666009051,
+    "candidates_considered": 3451
+  },
+  "threshold_analysis": {
+    "policy": "maximize_validation_f1_subject_to_fpr_budget",
+    "target_fpr": 0.05,
+    "min_normal_support": 100,
+    "min_anomalous_support": 50,
+    "eligible_methods": [
+      "GET",
+      "POST"
+    ],
+    "fallback_methods": [
+      "PUT",
+      "unknown"
+    ],
+    "global_calibration": {
+      "policy": "maximize_validation_f1_subject_to_fpr_budget",
+      "target_fpr": 0.05,
+      "threshold": 0.5074613315569155,
+      "decision_rule": "anomaly iff score > threshold (strict)",
+      "validation_normal_rows": 8004,
+      "validation_anomalous_rows": 5168,
+      "validation_tp": 3074,
+      "validation_fp": 375,
+      "validation_fn": 2094,
+      "validation_tn": 7629,
+      "validation_precision": 0.8912728327051319,
+      "validation_recall": 0.5948142414860681,
+      "validation_fpr": 0.04685157421289355,
+      "validation_f1_score": 0.7134733666009051,
+      "candidates_considered": 3451
+    },
+    "method_thresholds": {
+      "GET": 0.5063294797404153,
+      "POST": 0.5074613315569155
+    },
+    "method_details": {
+      "GET": {
+        "method": "GET",
+        "eligible": true,
+        "reason": "support_ok",
+        "n_normal": 5994,
+        "n_anomalous": 3331,
+        "min_normal": 100,
+        "min_anomalous": 50,
+        "threshold": 0.5063294797404153,
+        "calibration": {
+          "policy": "maximize_validation_f1_subject_to_fpr_budget",
+          "target_fpr": 0.05,
+          "threshold": 0.5063294797404153,
+          "decision_rule": "anomaly iff score > threshold (strict)",
+          "validation_normal_rows": 5994,
+          "validation_anomalous_rows": 3331,
+          "validation_tp": 1968,
+          "validation_fp": 292,
+          "validation_fn": 1363,
+          "validation_tn": 5702,
+          "validation_precision": 0.8707964601769912,
+          "validation_recall": 0.590813569498649,
+          "validation_fpr": 0.04871538204871538,
+          "validation_f1_score": 0.7039885530316581,
+          "candidates_considered": 2252
+        }
+      },
+      "POST": {
+        "method": "POST",
+        "eligible": true,
+        "reason": "support_ok",
+        "n_normal": 2010,
+        "n_anomalous": 1779,
+        "min_normal": 100,
+        "min_anomalous": 50,
+        "threshold": 0.5074613315569155,
+        "calibration": {
+          "policy": "maximize_validation_f1_subject_to_fpr_budget",
+          "target_fpr": 0.05,
+          "threshold": 0.5074613315569155,
+          "decision_rule": "anomaly iff score > threshold (strict)",
+          "validation_normal_rows": 2010,
+          "validation_anomalous_rows": 1779,
+          "validation_tp": 1136,
+          "validation_fp": 89,
+          "validation_fn": 643,
+          "validation_tn": 1921,
+          "validation_precision": 0.9273469387755102,
+          "validation_recall": 0.6385609893198426,
+          "validation_fpr": 0.044278606965174126,
+          "validation_f1_score": 0.7563249001331559,
+          "candidates_considered": 1162
+        }
+      }
+    },
+    "decision_rule": "method_aware selected only if validation F1 is strictly higher than global and validation FPR stays within the target budget; otherwise global; PUT/unknown methods always fall back to the global threshold",
+    "global_metrics": {
+      "threshold": 0.5074613315569155,
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+      "positive_class": "anomaly",
+      "n_samples": 13172,
+      "n_actual_anomalies": 5168,
+      "n_actual_normals": 8004,
+      "tp": 3074,
+      "tn": 7629,
+      "fp": 375,
+      "fn": 2094,
+      "confusion_matrix": [
+        [
+          7629,
+          375
+        ],
+        [
+          2094,
+          3074
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.8125569389614333,
+      "precision": 0.8912728327051319,
+      "recall": 0.5948142414860681,
+      "tpr": 0.5948142414860681,
+      "specificity": 0.9531484257871065,
+      "tnr": 0.9531484257871065,
+      "fpr": 0.04685157421289355,
+      "fnr": 0.4051857585139319,
+      "f1_score": 0.7134733666009051,
+      "f1": 0.7134733666009051,
+      "balanced_accuracy": 0.7739813336365873,
+      "roc_auc": 0.8864656898524422,
+      "pr_auc": 0.840364208742274,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    },
+    "method_aware_metrics": {
+      "threshold": null,
+      "threshold_scheme": "per_method_effective_thresholds",
+      "effective_threshold_values": [
+        0.5063294797404153,
+        0.5074613315569155
+      ],
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > effective_threshold (strict, per method)",
+      "positive_class": "anomaly",
+      "n_samples": 13172,
+      "n_actual_anomalies": 5168,
+      "n_actual_normals": 8004,
+      "tp": 3107,
+      "tn": 7623,
+      "fp": 381,
+      "fn": 2061,
+      "confusion_matrix": [
+        [
+          7623,
+          381
+        ],
+        [
+          2061,
+          3107
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.8146067415730337,
+      "precision": 0.8907683486238532,
+      "recall": 0.6011996904024768,
+      "tpr": 0.6011996904024768,
+      "specificity": 0.9523988005997002,
+      "tnr": 0.9523988005997002,
+      "fpr": 0.04760119940029985,
+      "fnr": 0.3988003095975232,
+      "f1_score": 0.717883548983364,
+      "f1": 0.717883548983364,
+      "balanced_accuracy": 0.7767992455010885,
+      "roc_auc": 0.8864656898524422,
+      "pr_auc": 0.840364208742274,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    },
+    "selected_scheme": "method_aware",
+    "selected_method_thresholds": {
+      "GET": 0.5063294797404153,
+      "POST": 0.5074613315569155
+    },
+    "selected_validation_metrics": {
+      "threshold": null,
+      "threshold_scheme": "per_method_effective_thresholds",
+      "effective_threshold_values": [
+        0.5063294797404153,
+        0.5074613315569155
+      ],
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > effective_threshold (strict, per method)",
+      "positive_class": "anomaly",
+      "n_samples": 13172,
+      "n_actual_anomalies": 5168,
+      "n_actual_normals": 8004,
+      "tp": 3107,
+      "tn": 7623,
+      "fp": 381,
+      "fn": 2061,
+      "confusion_matrix": [
+        [
+          7623,
+          381
+        ],
+        [
+          2061,
+          3107
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.8146067415730337,
+      "precision": 0.8907683486238532,
+      "recall": 0.6011996904024768,
+      "tpr": 0.6011996904024768,
+      "specificity": 0.9523988005997002,
+      "tnr": 0.9523988005997002,
+      "fpr": 0.04760119940029985,
+      "fnr": 0.3988003095975232,
+      "f1_score": 0.717883548983364,
+      "f1": 0.717883548983364,
+      "balanced_accuracy": 0.7767992455010885,
+      "roc_auc": 0.8864656898524422,
+      "pr_auc": 0.840364208742274,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    }
+  },
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_samples": 0.75,
+    "max_features": 0.4,
+    "contamination": "auto",
+    "bootstrap": false,
+    "random_state": 42
+  },
+  "hyperparameter_selection": {
+    "protocol_version": "m11-dev-grouped-v1",
+    "selection_metric": "validation_pr_auc (tie-break: validation_roc_auc; earliest grid order)",
+    "threshold_policy": "maximize_validation_f1_subject_to_fpr_budget",
+    "target_fpr": 0.05,
+    "grid": {
+      "n_estimators": [
+        100,
+        200,
+        300
+      ],
+      "max_samples": [
+        0.33,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "max_features": [
+        0.2,
+        0.3,
+        0.4,
+        0.5
+      ]
+    },
+    "candidates_evaluated": 48,
+    "selected_candidate_index": 10
+  },
+  "training": {
+    "training_rows": 20036,
+    "training_anomalous_rows": 0,
+    "validation_normal_rows": 8004,
+    "validation_anomalous_rows": 5168,
+    "random_seed": 42,
+    "split_seed": 42,
+    "protocol_version": "m11-dev-grouped-v1",
+    "numeric_scaling": false
+  },
+  "feature_columns": [
+    "method",
+    "url_length",
+    "path_length",
+    "query_length",
+    "path_segment_count",
+    "max_path_segment_length",
+    "query_param_count",
+    "max_param_value_length",
+    "encoded_char_count",
+    "encoded_char_ratio",
+    "special_char_count",
+    "special_char_ratio",
+    "digit_count",
+    "digit_ratio",
+    "unique_char_count",
+    "query_encoded_ratio",
+    "query_special_char_ratio",
+    "query_entropy",
+    "query_param_value_length_mean",
+    "url_letter_ratio",
+    "body_encoded_ratio",
+    "body_special_char_ratio",
+    "body_non_alnum_ratio_ns",
+    "body_length"
+  ],
+  "categorical_features": [
+    "method"
+  ],
+  "numeric_features": [
+    "url_length",
+    "path_length",
+    "query_length",
+    "path_segment_count",
+    "max_path_segment_length",
+    "query_param_count",
+    "max_param_value_length",
+    "encoded_char_count",
+    "encoded_char_ratio",
+    "special_char_count",
+    "special_char_ratio",
+    "digit_count",
+    "digit_ratio",
+    "unique_char_count",
+    "query_encoded_ratio",
+    "query_special_char_ratio",
+    "query_entropy",
+    "query_param_value_length_mean",
+    "url_letter_ratio",
+    "body_encoded_ratio",
+    "body_special_char_ratio",
+    "body_non_alnum_ratio_ns",
+    "body_length"
+  ],
+  "preprocessor_output_features": [
+    "method_GET",
+    "method_POST",
+    "url_length",
+    "path_length",
+    "query_length",
+    "path_segment_count",
+    "max_path_segment_length",
+    "query_param_count",
+    "max_param_value_length",
+    "encoded_char_count",
+    "encoded_char_ratio",
+    "special_char_count",
+    "special_char_ratio",
+    "digit_count",
+    "digit_ratio",
+    "unique_char_count",
+    "query_encoded_ratio",
+    "query_special_char_ratio",
+    "query_entropy",
+    "query_param_value_length_mean",
+    "url_letter_ratio",
+    "body_encoded_ratio",
+    "body_special_char_ratio",
+    "body_non_alnum_ratio_ns",
+    "body_length"
+  ],
+  "validation_metrics_global": {
+    "threshold": 0.5074613315569155,
+    "score_direction": "higher_is_more_anomalous",
+    "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+    "positive_class": "anomaly",
+    "n_samples": 13172,
+    "n_actual_anomalies": 5168,
+    "n_actual_normals": 8004,
+    "tp": 3074,
+    "tn": 7629,
+    "fp": 375,
+    "fn": 2094,
+    "confusion_matrix": [
+      [
+        7629,
+        375
+      ],
+      [
+        2094,
+        3074
+      ]
+    ],
+    "confusion_matrix_labels": {
+      "rows": [
+        "normal",
+        "anomaly"
+      ],
+      "columns": [
+        "normal",
+        "anomaly"
+      ]
+    },
+    "accuracy": 0.8125569389614333,
+    "precision": 0.8912728327051319,
+    "recall": 0.5948142414860681,
+    "tpr": 0.5948142414860681,
+    "specificity": 0.9531484257871065,
+    "tnr": 0.9531484257871065,
+    "fpr": 0.04685157421289355,
+    "fnr": 0.4051857585139319,
+    "f1_score": 0.7134733666009051,
+    "f1": 0.7134733666009051,
+    "balanced_accuracy": 0.7739813336365873,
+    "roc_auc": 0.8864656898524422,
+    "pr_auc": 0.840364208742274,
+    "auc_defined": true,
+    "zero_division_policy": "undefined ratios are reported as 0.0"
+  },
+  "validation_metrics_effective": {
+    "threshold": null,
+    "threshold_scheme": "per_method_effective_thresholds",
+    "effective_threshold_values": [
+      0.5063294797404153,
+      0.5074613315569155
+    ],
+    "score_direction": "higher_is_more_anomalous",
+    "decision_rule": "predicted anomaly iff anomaly_score > effective_threshold (strict, per method)",
+    "positive_class": "anomaly",
+    "n_samples": 13172,
+    "n_actual_anomalies": 5168,
+    "n_actual_normals": 8004,
+    "tp": 3107,
+    "tn": 7623,
+    "fp": 381,
+    "fn": 2061,
+    "confusion_matrix": [
+      [
+        7623,
+        381
+      ],
+      [
+        2061,
+        3107
+      ]
+    ],
+    "confusion_matrix_labels": {
+      "rows": [
+        "normal",
+        "anomaly"
+      ],
+      "columns": [
+        "normal",
+        "anomaly"
+      ]
+    },
+    "accuracy": 0.8146067415730337,
+    "precision": 0.8907683486238532,
+    "recall": 0.6011996904024768,
+    "tpr": 0.6011996904024768,
+    "specificity": 0.9523988005997002,
+    "tnr": 0.9523988005997002,
+    "fpr": 0.04760119940029985,
+    "fnr": 0.3988003095975232,
+    "f1_score": 0.717883548983364,
+    "f1": 0.717883548983364,
+    "balanced_accuracy": 0.7767992455010885,
+    "roc_auc": 0.8864656898524422,
+    "pr_auc": 0.840364208742274,
+    "auc_defined": true,
+    "zero_division_policy": "undefined ratios are reported as 0.0"
+  },
+  "artifact": {
+    "file": "isolation_forest_extended.joblib",
+    "sha256": "bf205b5b10f8e4eb0efeecfe896c85e972c620ec1c115298949f95a090e33d1f",
+    "size_bytes": 2912438,
+    "compression": "joblib compress=3"
+  },
+  "method_thresholds": {
+    "GET": 0.5063294797404153,
+    "POST": 0.5074613315569155
+  },
+  "protocol": {
+    "name": "m11-dev-grouped-v1",
+    "selection_partitions": [
+      "val_normal",
+      "val_anomalous"
+    ],
+    "official_test_used_for_selection": false
+  },
+  "candidate_notice": "Bu M11 adayı varsayılan Predictor'ı değiştirmez; açık seçim select_predictor(profile) ile yapılır.",
+  "known_limitations": [
+    "extended-http-v1 gövde (body) alanı olmayan erişim loglarında kullanılamaz; eksik veya null gövde reddedilir.",
+    "core-http-v2 erişim logu uyumludur ancak gövde tabanlı POST saldırılarını çözemez.",
+    "Metot bazlı eşikler yalnızca yeterli doğrulama desteği olan GET/POST için uygulanır; PUT/bilinmeyen metotlar global eşiğe döner.",
+    "Resmi CSIC 2010 test bölümü M10'da gözlemlendiği için M11 resmi test sonuçları betimseldir, yeni bağımsız doğrulama değildir."
+  ],
+  "reports": {
+    "optimization_report": "reports/optimization/M11_OPTIMIZATION_REPORT.md",
+    "manifest": "reports/optimization/experiment_manifest.json"
+  }
+}

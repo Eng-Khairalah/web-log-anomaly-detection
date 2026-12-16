@@ -1,0 +1,313 @@
+{
+  "manifest_id": "m11-optimization-experiment-v1",
+  "generated_at_utc": "2026-12-16T20:22:41+00:00",
+  "protocol_version": "m11-dev-grouped-v1",
+  "script": "scripts/m11_optimization_experiment.py",
+  "command": "python scripts/m11_optimization_experiment.py",
+  "git": {
+    "branch": "feature/ml-pipeline",
+    "head_commit": "4113e2230561118750d524400c412cc64aefb976"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "seeds": {
+    "split_seed": 42,
+    "model_random_state": 42,
+    "bootstrap_seed": 42
+  },
+  "data_protocol": {
+    "name": "m11-dev-grouped-v1",
+    "selection_data": [
+      "val_normal",
+      "val_anomalous"
+    ],
+    "internal_evaluation_data": [
+      "eval_normal",
+      "eval_anomalous"
+    ],
+    "official_test_role": "descriptive_post_freeze_benchmark_only",
+    "official_test_previously_observed_in_m10": true,
+    "normal_scaling_used": false
+  },
+  "hyperparameter_grid": {
+    "n_estimators": [
+      100,
+      200,
+      300
+    ],
+    "max_samples": [
+      0.33,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "max_features": [
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ]
+  },
+  "feature_ablation_reference": {
+    "n_estimators": 100,
+    "max_samples": 0.75,
+    "max_features": 0.4,
+    "contamination": "auto",
+    "bootstrap": false,
+    "random_state": 42,
+    "target_fpr": 0.05,
+    "selection_data": "val_normal + val_anomalous only"
+  },
+  "threshold_policy": {
+    "global": "maximize_validation_f1_subject_to_fpr_budget",
+    "target_fpr": 0.05,
+    "method_thresholds": {
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "min_validation_normal": 100,
+      "min_validation_anomalous": 50,
+      "fallback": [
+        "PUT",
+        "unknown"
+      ]
+    }
+  },
+  "threshold_sensitivity_budgets": [
+    0.01,
+    0.03,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "bootstrap": {
+    "iterations": 1000,
+    "confidence": 0.95,
+    "reference_model": "baseline_m10",
+    "method": "stratified percentile bootstrap (normal and anomalous resampled separately)"
+  },
+  "selected_profiles": {
+    "core-http-v1": {
+      "model_id": "baseline_m11_refit",
+      "model_version": "m11-refit-core-http-v1",
+      "selected_candidate_index": 11,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "global_threshold": 0.5151405573799533,
+      "threshold_scheme": "global",
+      "selected_method_thresholds": {},
+      "artifact": null
+    },
+    "core-http-v2": {
+      "model_id": "core_v2",
+      "model_version": "2.0.0-candidate",
+      "selected_candidate_index": 9,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.3,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "global_threshold": 0.5187536120804185,
+      "threshold_scheme": "method_aware",
+      "selected_method_thresholds": {
+        "GET": 0.5299868401533097,
+        "POST": 0.4873825916308537
+      },
+      "artifact": {
+        "file": "isolation_forest_core_v2.joblib",
+        "sha256": "9c9b0ce15bf4fa76fc41651f4f8f2116e39f547d9b99ddcb80ada42331454809",
+        "size_bytes": 2250405,
+        "compression": "joblib compress=3"
+      }
+    },
+    "extended-http-v1": {
+      "model_id": "extended",
+      "model_version": "1.0.0-extended-candidate",
+      "selected_candidate_index": 10,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.4,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "global_threshold": 0.5074613315569155,
+      "threshold_scheme": "method_aware",
+      "selected_method_thresholds": {
+        "GET": 0.5063294797404153,
+        "POST": 0.5074613315569155
+      },
+      "artifact": {
+        "file": "isolation_forest_extended.joblib",
+        "sha256": "bf205b5b10f8e4eb0efeecfe896c85e972c620ec1c115298949f95a090e33d1f",
+        "size_bytes": 2912438,
+        "compression": "joblib compress=3"
+      }
+    }
+  },
+  "m10_baseline_artifacts_unchanged": {
+    "core_artifact_sha256_before_after_equal": true,
+    "core_artifact_sha256": "e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29",
+    "behavioral_artifact_sha256_before_after_equal": true,
+    "behavioral_artifact_sha256": "c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882"
+  },
+  "outputs": [
+    {
+      "path": "models/isolation_forest_core_v2.joblib",
+      "size_bytes": 2250405,
+      "sha256": "9c9b0ce15bf4fa76fc41651f4f8f2116e39f547d9b99ddcb80ada42331454809"
+    },
+    {
+      "path": "models/isolation_forest_extended.joblib",
+      "size_bytes": 2912438,
+      "sha256": "bf205b5b10f8e4eb0efeecfe896c85e972c620ec1c115298949f95a090e33d1f"
+    },
+    {
+      "path": "models/model_metadata_core_v2.json",
+      "size_bytes": 15344,
+      "sha256": "64ec4b87214ee63ba4a3c1557f130c6c60649864a5edc3ebaf5831e997f8e309"
+    },
+    {
+      "path": "models/model_metadata_extended.json",
+      "size_bytes": 15780,
+      "sha256": "27b663999d9104af724f003c69f253e90ef464dae584650f0bc1449d1fc15397"
+    },
+    {
+      "path": "reports/figures/optimization/baseline_vs_candidate_metrics.png",
+      "size_bytes": 63060,
+      "sha256": "95897b25a288bcc788788093ef6346708022f39b496c1ac37eb62a51bedc8e67"
+    },
+    {
+      "path": "reports/figures/optimization/confusion_matrices.png",
+      "size_bytes": 152206,
+      "sha256": "95a3a1e608c11397822b5b4dea69916f3e85068f53dea717507cb6d80504573a"
+    },
+    {
+      "path": "reports/figures/optimization/false_negative_reduction.png",
+      "size_bytes": 103163,
+      "sha256": "cf60b8191c61623507bcc898893e77b3fa1ee7d41c58a3088b3af1e03ab64d4f"
+    },
+    {
+      "path": "reports/figures/optimization/feature_ablation.png",
+      "size_bytes": 150521,
+      "sha256": "d9964c3fad40deba37b89061134d291919924cdc778f46671466d1320486cfea"
+    },
+    {
+      "path": "reports/figures/optimization/hyperparameter_search.png",
+      "size_bytes": 123795,
+      "sha256": "e1433d95ed6259d969532cea32b2a90dac8bdeafd4bce2fdbc9f60e356763727"
+    },
+    {
+      "path": "reports/figures/optimization/latency_and_model_size.png",
+      "size_bytes": 113515,
+      "sha256": "42c1a60daf3e0ef602443977295eea2fca6cf008582d3863df29f0b4bd658d12"
+    },
+    {
+      "path": "reports/figures/optimization/method_detection_rates.png",
+      "size_bytes": 67688,
+      "sha256": "bfc278653bd091bf879cc1bb51dc1a2ad1f121ca31339df93332bec014be08dc"
+    },
+    {
+      "path": "reports/figures/optimization/precision_recall_curves.png",
+      "size_bytes": 149191,
+      "sha256": "063df2086c5a12618cc16233d11704fda4737f422c18e6d01b419767057a88ec"
+    },
+    {
+      "path": "reports/figures/optimization/threshold_sensitivity.png",
+      "size_bytes": 194213,
+      "sha256": "af4f8033f8f2eb9b52793b68191b9766155f00d1edd4c9f61a98b43b25105778"
+    },
+    {
+      "path": "reports/optimization/candidate_selection.json",
+      "size_bytes": 52376,
+      "sha256": "ba01ed41a5a142488643f834c531cd778a9ea98e4fdb6a4957274e8880af1131"
+    },
+    {
+      "path": "reports/optimization/feature_ablation.csv",
+      "size_bytes": 7827,
+      "sha256": "ecb6fcadadaa2fd6645eb3048eda8dcdfedab0d8fe35b0c8c6ed083ea8cc654e"
+    },
+    {
+      "path": "reports/optimization/hyperparameter_search.csv",
+      "size_bytes": 40501,
+      "sha256": "17628fe1fbcbf878edc99a8dca58de2563e9fc245b0422fda9c7aea676b39feb"
+    },
+    {
+      "path": "reports/optimization/internal_eval_results.json",
+      "size_bytes": 42360,
+      "sha256": "9664eda8404ac27bca55828605885c2b5945f5c7d1632a744720a1eeb65a1169"
+    },
+    {
+      "path": "reports/optimization/internal_eval_summary.csv",
+      "size_bytes": 2797,
+      "sha256": "b1af3417fc293dccf3659f2469a8f0db71d251a35c9611f56cb2361d1455115f"
+    },
+    {
+      "path": "reports/optimization/latency_benchmark.csv",
+      "size_bytes": 1088,
+      "sha256": "0c5175c13abfbba8e03596fcdd29cf2f5e27a1ed466f7d0d652cca7250bad111"
+    },
+    {
+      "path": "reports/optimization/latency_benchmark.json",
+      "size_bytes": 3116,
+      "sha256": "d04a1a45af3fa543159ca6e31adc384bb6aab5ac261b4e4c9c315ddf72711cfb"
+    },
+    {
+      "path": "reports/optimization/method_detection.csv",
+      "size_bytes": 5356,
+      "sha256": "e923c4f97820012346125125a4af76b68bc6df0819138b5afc1b28ba15e0db8f"
+    },
+    {
+      "path": "reports/optimization/official_test_descriptive_results.json",
+      "size_bytes": 31845,
+      "sha256": "5b25e138be7b24fa8470868fcf2a1c69c60811de04ce952f647ed36c2ef2c938"
+    },
+    {
+      "path": "reports/optimization/official_test_descriptive_summary.csv",
+      "size_bytes": 2848,
+      "sha256": "05c58c65ada0ecbc1a7e5a4d2523424b7dceda320e70764f7a9e086923530ec5"
+    },
+    {
+      "path": "reports/optimization/threshold_sensitivity.csv",
+      "size_bytes": 8772,
+      "sha256": "5438791f49babd40b3c8059d817d4833b57f7613af46f135277b7412a8ba781e"
+    },
+    {
+      "path": "reports/optimization/threshold_sensitivity.json",
+      "size_bytes": 23572,
+      "sha256": "b6be65e111a63941788e6918e436803953920cdd225cfdad361f18c89433208a"
+    }
+  ],
+  "runtime_seconds": {
+    "load_split_feature_seconds": 38.7572,
+    "feature_ablation_seconds": 16.9139,
+    "grid_search_seconds": 342.2952,
+    "freeze_and_artifact_seconds": 8.3531,
+    "internal_eval_and_bootstrap_seconds": 76.4422,
+    "threshold_sensitivity_seconds": 1.2572,
+    "latency_seconds": 69.2206,
+    "official_descriptive_seconds": 30.0776,
+    "method_detection_seconds": 0.0046,
+    "figures_seconds": 11.4062,
+    "total_seconds": 606.6518
+  }
+}
