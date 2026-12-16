@@ -209,7 +209,11 @@ def plot_threshold_sensitivity(rows: Sequence[Mapping[str, Any]], output_path: P
         ax.set_xlabel("Hedef FPR bütçesi (doğrulama kalibrasyonu)")
         ax.set_title(title)
         if metric_key == "internal_eval_fpr":
-            ax.set_ylim(0.0, 0.22)
+            observed_max = max(
+                (float(row[metric_key]) for row in rows if row.get(metric_key) is not None),
+                default=0.0,
+            )
+            ax.set_ylim(0.0, max(0.22, observed_max * 1.12))
         else:
             ax.set_ylim(0.0, 1.0)
         ax.legend(loc="best", frameon=True, framealpha=0.85)

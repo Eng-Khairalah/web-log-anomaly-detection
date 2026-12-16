@@ -233,8 +233,8 @@
     },
     {
       "path": "reports/figures/optimization/threshold_sensitivity.png",
-      "size_bytes": 194213,
-      "sha256": "af4f8033f8f2eb9b52793b68191b9766155f00d1edd4c9f61a98b43b25105778"
+      "size_bytes": 192529,
+      "sha256": "9f6f780f5ef786803cbedf385a39422b029dd2869def8b20a2720df3223f4b00"
     },
     {
       "path": "reports/optimization/candidate_selection.json",
