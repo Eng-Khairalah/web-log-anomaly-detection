@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-**Son güncelleme:** 2026-12-16 (M5 tamamlandı, M6 değerlendirme çalışması sürüyor)
+**Son güncelleme:** 2026-12-16 (M6 tamamlandı, M7 başlıyor)
 **Aktif dal:** `feature/ml-pipeline`
 **Depo:** https://github.com/Eng-Khairalah/web-log-anomaly-detection (private)
 
@@ -13,7 +13,7 @@ katmanı sunmak.
 
 ## Güncel Kilometre Taşı
 
-**M6 — Nihai değerlendirme, senaryo değerlendirmesi, grafikler** (uygulama tamamlandı; doğrulama/commit sürüyor)
+**M7 — Testler, lint, CI** (başlangıç)
 
 ## Tamamlanan Kilometre Taşları
 
@@ -87,13 +87,47 @@ katmanı sunmak.
     Seçilen hiperparametreler `n_estimators=200, max_samples=1.0, max_features=0.5`;
     eşik 0.579668 (doğrulama FPR 0.0489); doğrulama precision 0.9707, recall 0.8100,
     F1 0.8831, ROC-AUC 0.9623, PR-AUC 0.9806. Gerçek CSIC metrikleriyle karıştırılmaz.
-  - `tests/test_model.py` (18 test) ve `tests/test_behavioral_model.py` (7 test) geçti; toplam
-    test paketi 82 test geçti.
+  - `tests/test_model.py` (18 test) ve `tests/test_behavioral_model.py` (7 test) geçti.
+- [x] **M6 — Nihai değerlendirme, senaryo değerlendirmesi, grafikler**
+  - `src/evaluate.py`: dondurulmuş artefaktlar `Predictor` / `BehavioralPredictor` üzerinden yüklenir;
+    `--raw-dir --models-dir --fixtures-dir --metrics-dir --figures-dir --skip-behavioral --skip-figures`
+    CLI'ı; doğrulama seti API ile yeniden skorlanır (parity kontrolü: tüm tamsayılar eşleşti,
+    maksimum mutlak kayan nokta farkı **0.0**); test bölümleri eşik/hiperparametre seçiminde kullanılmaz
+    (metadata `test_partitions_used_during_training == false` kontrolü).
+  - **Gerçek CSIC 2010 dokunulmamış test değerlendirmesi** (`heldout_test_results.json` /
+    `heldout_test_summary.csv` / `heldout_test_by_method.csv`, `core-http-v1`, sabit eşik 0.538440):
+    50.970 kayıt (36.000 normal + 14.970 anomali); TP 3.988, TN 34.904, FP 1.096, FN 10.982;
+    precision 0.7844, recall 0.2664, F1 0.3977, accuracy 0.7630, FPR 0.0304, specificity 0.9696,
+    balanced accuracy 0.6180, ROC-AUC 0.7722, PR-AUC 0.6202.
+  - HTTP metoduna göre test: GET (28.000 normal / 8.978 anomali) TP 3.988, FP 1.096, recall 0.4442,
+    FPR 0.0391, precision 0.7844, F1 0.5672, ROC-AUC 0.8681, PR-AUC 0.7235; POST (8.000 / 5.754)
+    TP 0, FP 0, recall 0.0000, FPR 0.0000, ROC-AUC 0.5121, PR-AUC 0.4203 (precision/F1 tanımsız);
+    PUT (0 / 238) TP 0, FN 238, recall 0.0000, FPR/ROC-AUC/PR-AUC tanımsız.
+  - Duyarlılık analizleri (yalnızca normal test kayıtlarından kesişim dışlanır, tüm anomaliler kalır):
+    eğitim kesişimi dışlanınca 19.560 normal çıkarıldı (kalan 16.440; n=31.410): TN 15.403, FP 1.037,
+    FPR 0.0631, precision 0.7936, recall 0.2664, F1 0.3989, accuracy 0.6174, ROC-AUC 0.6736,
+    PR-AUC 0.6880. Eğitim + doğrulama-normal kesişimi dışlanınca 26.704 normal çıkarıldı (kalan 9.296;
+    n=24.266): TN 8.270, FP 1.026, FPR 0.1104, precision 0.7954, recall 0.2664, F1 0.3991,
+    accuracy 0.5052, ROC-AUC 0.5777, PR-AUC 0.7384.
+  - **Sentetik senaryo değerlendirmesi** (`scenario_eval_results.json` / `scenario_eval_summary.csv` /
+    `scenario_eval_by_category.csv`; `behavioral-v1`, eşik 0.579668; gerçek CSIC'den ayrı):
+    `scenario_eval.jsonl` 1.250 kayıt (500 normal, 250 SQLi, 250 XSS, 250 dizin tarama); TP 600,
+    TN 469, FP 31, FN 150; precision 0.9509, recall 0.8000, F1 0.8689, accuracy 0.8552, FPR 0.0620,
+    specificity 0.9380, balanced accuracy 0.8690, ROC-AUC 0.9549, PR-AUC 0.9708. Kategori tespit
+    oranları: normal (FPR) 0.0620 (31/500), SQL enjeksiyonu 0.8120 (203/250), XSS 0.5880 (147/250),
+    dizin tarama 1.0000 (250/250).
+  - `tests/test_evaluate.py` (8 test) ile birlikte toplam **82 test** geçti; `ruff check` ve
+    `ruff format --check src tests scripts` temiz.
+  - `python -m src.evaluate` gerçek çalıştırma: 36,66 sn değerlendirme (duvar süresi 44,94 sn);
+    `reports/metrics/evaluation_manifest.json` tüm dosyaları ve model özetlerini listeler.
+  - Türkçe grafikler (`reports/figures/`, 9 PNG): `core_test_confusion_matrix.png`,
+    `core_test_roc_curve.png`, `core_test_precision_recall_curve.png`,
+    `core_test_score_distribution.png`, `core_test_method_breakdown.png`,
+    `validation_score_threshold.png`, `validation_hyperparameter_search.png`,
+    `behavioral_scenario_confusion_matrix.png`, `behavioral_scenario_category_rates.png`.
 
 ## Bekleyen Kilometre Taşları
 
-- [ ] M6 — Nihai değerlendirme, senaryo değerlendirmesi, grafikler (uygulama ve ilk çalıştırma
-      yapıldı; commit bekliyor)
 - [ ] M7 — Testler, lint, CI
 - [ ] M8 — Akademik rapor (Bölüm 2, 3, 4, 8) ve Türkçe README
 - [ ] M9 — Kişi 2 devir dokümanı
@@ -105,12 +139,16 @@ katmanı sunmak.
 - M3: `python -m pytest tests/test_feature_extractor.py tests/test_preprocessor.py -q` → 37 passed.
 - M4/M5: `python -m pytest -q` → 82 passed; `ruff check .` ve `ruff format --check .` temiz.
 - Gerçek eğitim: `python -m src.train_model --include-behavioral` → çıkış kodu 0 (188,98 sn).
+- M6: `python -m src.evaluate` → çıkış kodu 0 (duvar süresi 44,94 sn; gerçek test + sentetik senaryo
+  + 9 grafik); `python -m pytest tests/test_evaluate.py -q` → 8 passed; tam paket → 82 passed;
+  `ruff check .` ve `ruff format --check src tests scripts` temiz.
 - M0 doğrulaması: `.venv` içinde kütüphane importları ve scikit-learn 1.10 Isolation Forest skor
   semantiği (`-score_samples`, `offset_`, `contamination` etkisizliği) çalıştırılarak doğrulandı.
 
 ## Son Doğrulanan Commit
 
-- `main`: M1 başlangıç commit'i `60a3c73`; `feature/ml-pipeline`: M2 commit'i (bkz. `git log -1`).
+- `main`: M1 başlangıç commit'i `60a3c73`; `feature/ml-pipeline`: M2 `2573616`, M3 `7156162`,
+  M4/M5 `7f6e4bd`, M6 değerlendirme commit'i (bkz. `git log -1`).
 
 ## Depo URL
 
@@ -123,10 +161,10 @@ katmanı sunmak.
 
 ## Sonraki Somut Uygulama Adımları
 
-1. `src/evaluate.py` çalıştırmasını (gerçek CSIC test + sentetik senaryo + Türkçe grafikler)
-   tamamla, testleri doğrula ve M6 commit'ini gönder.
-2. GitHub Actions CI (`.github/workflows/ci.yml`) ekle; ardından Türkçe akademik rapor, README,
-   MODEL_CARD, HANDOFF_PERSON2 ve izlenebilirlik dokümanlarını tamamla.
+1. GitHub Actions CI (`.github/workflows/ci.yml`) ekle ve ilk CI çalıştırmasını doğrula.
+2. Türkçe akademik rapor (`reports/person1_report.md` + `.docx`), README, MODEL_CARD,
+   HANDOFF_PERSON2 ve izlenebilirlik dokümanlarını gerçek sonuçlarla tamamla.
+3. M10: nihai doğrulama, `feature/ml-pipeline` → `main` PR'ı (birleştirme olmadan) ve teslim özeti.
 
 ## Önemli Mimari Kararlar
 

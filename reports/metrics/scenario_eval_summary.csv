@@ -1,0 +1,2 @@
+evaluation_id,data_type,real_csic_data,threshold,n_samples,tp,tn,fp,fn,precision,recall,f1_score,accuracy,specificity,fpr,balanced_accuracy,roc_auc,pr_auc
+synthetic_scenario_behavioral_v1,synthetic_local_simulation,False,0.5796683565499241,1250,600,469,31,150,0.9508716323296355,0.8,0.8689355539464158,0.8552,0.938,0.062,0.869,0.9549199999999999,0.9708052491055992
