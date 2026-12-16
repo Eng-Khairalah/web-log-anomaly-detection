@@ -4,7 +4,8 @@
 **Özellik şeması sürümü:** `1.0`
 **Birincil model sürümü:** `1.0.0` (profil: `core-http-v1`)
 **Tamamlayıcı davranışsal model sürümü:** `1.0.0-behavioral` (profil: `behavioral-v1`)
-**Durum:** v1 — Person 2 entegrasyonu için kararlı başlangıç sözleşmesi (M1)
+**Durum:** v1 — Person 2 entegrasyonu için kararlı sözleşme (M1'de tanımlandı; M8'de gerçek
+artefaktlarla doğrulandı, şema değişikliği yok)
 **Son güncelleme:** 2026-12-16
 
 Bu belge, Kişi 1'in (Veri ve Makine Öğrenmesi) ürettiği tahmin arayüzü ile Kişi 2'nin (Yazılım ve
@@ -79,12 +80,14 @@ eğitim medyanıyla doldurur; birincil model bu alanlara hiç ihtiyaç duymaz.
 
 ## 2. Çıktı Şeması — Tahmin Sonucu (`prediction-result-v1`)
 
-`predict(request)` tek bir sözlük, `predict_batch(requests)` aynı sırada sözlük listesi döndürür:
+`predict(request)` tek bir sözlük, `predict_batch(requests)` aynı sırada sözlük listesi döndürür.
+Aşağıdaki örnek, `models/isolation_forest.joblib` (`core-http-v1`, `1.0.0`) ile şüpheli bir URL
+için üretilmiş gerçek bir çıktıdır:
 
 ```json
 {
-  "anomaly_score": 0.7342,
-  "threshold": 0.6125,
+  "anomaly_score": 0.6925356162286064,
+  "threshold": 0.5384403345598547,
   "is_anomaly": true,
   "label": "anomaly",
   "model_version": "1.0.0",

@@ -2,7 +2,7 @@
 
 **Proje:** Uygulama Katmanı Log Analizi ve Isolation Forest ile Anomali Tespiti
 **Depo:** https://github.com/Eng-Khairalah/web-log-anomaly-detection
-**Son güncelleme:** 2026-12-16 (M1 — mimari ve sözleşme)
+**Son güncelleme:** 2026-12-16 (M8 — uygulama ve doğrulama sonuçlarıyla güncellendi; mimari kararlar M1'den beri kararlıdır)
 
 ## 1. Genel Bakış
 
@@ -60,6 +60,7 @@ Sistem iki ana akıştan oluşur ve her iki akış **aynı özellik çıkarma ve
 | Modül | Sorumlu | Görev |
 |---|---|---|
 | `src/dataset_loader.py` | Kişi 1 | CSIC 2010 ham metin dosyalarını ayrıştırma (GET/POST/PUT, başlıklar, gövde, bozuk başlıklar), Latin-1 decode, doğrulama, fingerprint ve denetim (audit) üretimi, deterministik eğitim/doğrulama/test bölümlemesi. |
+| `src/url_normalization.py` | Kişi 1 | Absolute-form istek hedeflerini origin-form'a indirgeme, yüzde-kodlama çözümü ve ortak URL yardımcıları (eğitim ve çıkarımda aynı davranış). |
 | `src/feature_extractor.py` | Kişi 1 | Sözleşme kayıtlarından `core-http-v1` ve `behavioral-v1` özellik çerçevelerini deterministik ve sabit sırada üretme. |
 | `src/preprocessor.py` | Kişi 1 | `ColumnTransformer` tabanlı ön işleme hattı (OneHotEncoder + SimpleImputer); profil başına fit/transform. |
 | `src/train_model.py` | Kişi 1 | Bölümleme, hiperparametre ızgarası, eşik kalibrasyonu, birincil ve davranışsal model eğitimi, artefakt + metadata yazımı. |
@@ -128,21 +129,32 @@ models/
 
 Joblib paketi (`dict`) şu anahtarları taşır: `artifact_version`, `model_version`, `profile`,
 `feature_schema_version`, `feature_columns`, `categorical_features`, `numeric_features`,
-`pipeline` (`sklearn.pipeline.Pipeline`: `preprocessor` → `model`), `threshold`,
-`threshold_direction` (`"greater_than"`), `score_definition`, `random_seed`, `training_rows`,
-`trained_at_utc`. Metadata JSON ayrıca veri seti kaynağı/checksum'ları, hiperparametreler,
-doğrulama ve test metrikleri, kütüphane sürümleri, artefakt SHA-256'sı ve bilinen sınırlamaları
-içerir.
+`preprocessor_output_features`, `pipeline` (`sklearn.pipeline.Pipeline`: `preprocessor` →
+`model`), `hyperparameters`, `threshold`, `threshold_calibration`, `threshold_direction`
+(`"greater_than"`), `score_definition`, `random_seed`, `training_rows`, `trained_at_utc` ve
+`dataset_checksums` (davranışsal modelde sentetik kaynak bilgisi). Metadata JSON ayrıca veri
+seti kaynağı/checksum'ları, hiperparametreler, doğrulama ve test metrikleri, kütüphane
+sürümleri, artefakt SHA-256'sı ve bilinen sınırlamaları içerir.
+
+Doğrulanmış artefakt özeti:
+
+| Artefakt | Profil / sürüm | Eşik | Boyut | SHA-256 |
+|---|---|---|---:|---|
+| `models/isolation_forest.joblib` | `core-http-v1` / `1.0.0` | 0,5384403345598547 | 3.242.373 bayt | `e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29` |
+| `models/isolation_forest_behavioral.joblib` | `behavioral-v1` / `1.0.0-behavioral` | 0,5796683565499241 | 4.652.573 bayt | `c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882` |
 
 ## 5. Test Stratejisi
 
-- **Birim testleri (Kişi 1):** `tests/test_dataset_loader.py`, `test_feature_extractor.py`,
-  `test_preprocessor.py`, `test_model.py`, `test_behavioral_model.py`, `test_evaluate.py`.
-  Kontrollü küçük fixture'lar kullanır; büyük veri seti indirmeye ihtiyaç duymaz.
+- **Birim testleri (Kişi 1):** `tests/test_dataset_loader.py` (12), `test_feature_extractor.py`
+  (30), `test_preprocessor.py` (7), `test_model.py` (18), `test_behavioral_model.py` (7),
+  `test_evaluate.py` (8) — toplam **82 test**. Kontrollü küçük fixture'lar kullanır; büyük veri
+  seti indirmeye veya ağ erişimine ihtiyaç duymaz.
 - **Entegrasyon testleri (Kişi 2):** `tests/test_log_parser.py`, `tests/test_integration.py`
-  (Kişi 2'nin sorumluluğunda; `Predictor` sözleşmesi üzerinden çalışır).
+  (Kişi 2'nin sorumluluğunda; `Predictor` sözleşmesi üzerinden çalışır; kontrol listesi
+  `docs/HANDOFF_PERSON2.md` §8).
 - **CI:** `.github/workflows/ci.yml` — Python 3.13, bağımlılık kurulumu, `ruff check`,
-  `ruff format --check`, `pytest -v`. Veri seti indirmez.
+  `ruff format --check`, `pytest -v`. Veri seti indirmez. İlk çalıştırma `206d20f` commit'inde
+  başarıyla tamamlanmıştır (çalıştırma 49845274057).
 
 ## 6. Mimari Kararlar (özet)
 
