@@ -115,27 +115,31 @@ edilir ve artefaktta açıkça saklanır.
 ```python
 from src.predictor import Predictor, BehavioralPredictor
 
-predictor = Predictor()                 # varsayılan: models/isolation_forest.joblib
-result = predictor.predict({
-    "method": "GET",
-    "url": "/tienda1/publico/anadir.jsp?id=3&nombre=Vino+Rioja&precio=100",
-    "status_code": 200,                 # isteğe bağlı; birincil model kullanmaz
-    "client_ip": "10.0.0.5",            # isteğe bağlı; model özelliği değildir
-    "timestamp": "2026-12-16T10:15:30+03:00",
-})
+predictor = Predictor()  # varsayılan: models/isolation_forest.joblib
+result = predictor.predict(
+    {
+        "method": "GET",
+        "url": "/tienda1/publico/anadir.jsp?id=3&nombre=Vino+Rioja&precio=100",
+        "status_code": 200,  # isteğe bağlı; birincil model kullanmaz
+        "client_ip": "10.0.0.5",  # isteğe bağlı; model özelliği değildir
+        "timestamp": "2026-12-16T10:15:30+03:00",
+    }
+)
 
 results = predictor.predict_batch([request_1, request_2, ...])
 
 # Tamamlayıcı, yalnızca sentetik veriyle eğitilmiş davranışsal model (isteğe bağlı):
-behavioral = BehavioralPredictor()      # models/isolation_forest_behavioral.joblib
-scan_result = behavioral.predict({
-    "method": "GET",
-    "url": "/admin/login",
-    "status_code": 404,
-    "client_ip": "10.0.0.9",
-    "request_rate": 85.0,
-    "failed_request_ratio": 0.94,
-})
+behavioral = BehavioralPredictor()  # models/isolation_forest_behavioral.joblib
+scan_result = behavioral.predict(
+    {
+        "method": "GET",
+        "url": "/admin/login",
+        "status_code": 404,
+        "client_ip": "10.0.0.9",
+        "request_rate": 85.0,
+        "failed_request_ratio": 0.94,
+    }
+)
 ```
 
 ### 3.1 Çalıştırılabilir örnekler
@@ -143,8 +147,13 @@ scan_result = behavioral.predict({
 ```python
 # Tekil tahmin
 from src.predictor import Predictor
+
 p = Predictor()
-print(p.predict({"method": "GET", "url": "/tienda1/publico/anadir.jsp?cantidad=%27%3B+DROP+TABLE+usuarios"}))
+print(
+    p.predict(
+        {"method": "GET", "url": "/tienda1/publico/anadir.jsp?cantidad=%27%3B+DROP+TABLE+usuarios"}
+    )
+)
 # -> {'anomaly_score': ..., 'threshold': ..., 'is_anomaly': True, 'label': 'anomaly', ...}
 
 # Toplu tahmin (liste sırası korunur)
