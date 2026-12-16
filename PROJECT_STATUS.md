@@ -1,6 +1,7 @@
 # PROJECT_STATUS
 
-**Son güncelleme:** 2026-12-16 (M10 — nihai doğrulama, PR ve teslim özeti)
+**Son güncelleme:** 2026-12-16 (M11 devam ediyor — M11.1 tamamlandı)
+**Önceki tamamlanan:** M10 — nihai doğrulama, PR #1 ve teslim özeti
 **Aktif dal:** `feature/ml-pipeline`
 **Depo:** https://github.com/Eng-Khairalah/web-log-anomaly-detection (private)
 **Açık PR:** https://github.com/Eng-Khairalah/web-log-anomaly-detection/pull/1
@@ -196,6 +197,35 @@ katmanı sunmak.
     (https://github.com/Eng-Khairalah/web-log-anomaly-detection/pull/1), birleştirme
     yapılmadı.
   - CI yeşil: `206d20f` (49845274057), `fe55f54` (49848385293), `6b17ed2` (49849955887).
+
+## M11 — Model Performans Optimizasyonu (devam ediyor)
+
+### M11.1 — Baseline koruma ve ortam incelemesi (tamamlandı)
+- `AGENTS.md`, `PROJECT_STATUS.md`, proje PDF/çalışma planı, `docs/ARCHITECTURE.md`,
+  `docs/INTEGRATION_CONTRACT.md`, `docs/HANDOFF_PERSON2.md`, `docs/MODEL_CARD.md` incelendi.
+- Git durumu: `feature/ml-pipeline` = `origin/feature/ml-pipeline` = `edede09`; `main` ve
+  `feature/log-detection` = `60a3c73` (Kişi 2 henüz geliştirmeye başlamamış). PR #1 açık,
+  birleştirilebilir durumda; M11 çalışması yalnızca `feature/ml-pipeline` dalında yapılır.
+- Başlangıç kalite kontrolleri: mevcut 82 pytest testi geçmiş, ruff lint/format temiz
+  (M11 değişiklikleri öncesinde doğrulandı).
+- M10 baseline anlık görüntüsü `reports/optimization/baseline_snapshot.json` ve
+  `baseline_snapshot.md` olarak kaydedildi: özgün commit `edede09`, `core-http-v1` artefakt
+  SHA-256 `e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29`, eşik
+  `0.5384403345598547`, özellik şeması `1.0`, bağımlılıklar ve M10 resmi test metrikleri.
+  Büyük artefaktlar/geçmiş dosyalar kopyalanmadı, SHA-256 ile referanslandı; hiçbir M10 dosyası
+  değiştirilmedi.
+- M11 sızıntı kontrollü iç protokol `src/m11_protocol.py` ve
+  `reports/optimization/m11_protocol.json` / `M11_EVALUATION_PROTOCOL.md` içinde tanımlandı:
+  `m11-dev-grouped-v1`, seed 42, kanonik istek parmak izi gruplarıyla ayrık bölümler
+  (`train_normal` 20.036; `val_normal` 8.004; `val_anomalous` 5.168; `eval_normal` 7.960;
+  `eval_anomalous` 4.927), resmi testle `record_id` kesişimi 0; resmi test yalnızca dondurma
+  sonrası betimsel kıyaslama.
+- Doğrulama: yeni modül/script ruff check + format temiz; protokol JSON üretildi.
+
+### M11.2 — Kök neden analizi (sıradaki)
+- Planlanan: geliştirme verisi üzerinde FN/FP kalıpları, skor dağılımları, metot bazlı davranış,
+  gövde/URL ayrımı, özellik varyansı/redundansı, kopyalar ve eşik duyarlılığı;
+  `reports/optimization/root_cause_analysis.md`.
 
 ## Bekleyen Kilometre Taşları (Kişi 1 kapsamı dışı)
 
