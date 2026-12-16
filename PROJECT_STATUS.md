@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-**Son güncelleme:** 2026-12-16 (M3 tamamlandı, M4 başlıyor)
+**Son güncelleme:** 2026-12-16 (M5 tamamlandı, M6 değerlendirme çalışması sürüyor)
 **Aktif dal:** `feature/ml-pipeline`
 **Depo:** https://github.com/Eng-Khairalah/web-log-anomaly-detection (private)
 
@@ -13,7 +13,7 @@ katmanı sunmak.
 
 ## Güncel Kilometre Taşı
 
-**M4 — Isolation Forest eğitimi, hiperparametre araması, eşik kalibrasyonu** (başlangıç)
+**M6 — Nihai değerlendirme, senaryo değerlendirmesi, grafikler** (uygulama tamamlandı; doğrulama/commit sürüyor)
 
 ## Tamamlanan Kilometre Taşları
 
@@ -53,12 +53,47 @@ katmanı sunmak.
     içeren `ColumnTransformer`; üretimde ölçekleme yok, `scale_numeric=True` yalnızca
     doğrulama deneyi için.
   - `tests/test_feature_extractor.py` ve `tests/test_preprocessor.py` (toplam 37 test) geçti.
+- [x] **M4 — Isolation Forest eğitimi, hiperparametre araması, eşik kalibrasyonu**
+  - `src/train_model.py`: yalnızca eğitim normal verisiyle (26.991 kayıt) fit; 36 adaylı
+    doğrulama ızgarası (`n_estimators` 100/200/300 × `max_samples` auto/0.5/0.75/1.0 ×
+    `max_features` 0.5/0.75/1.0), seçim ölçütü doğrulama PR-AUC (eşitlikte ROC-AUC); hiçbir
+    test kaydı kullanılmadı.
+  - Seçilen model: `n_estimators=100, max_samples=0.75, max_features=0.5, contamination=auto`.
+  - Eşik politikası `maximize_validation_f1_subject_to_fpr_budget` (hedef FPR <= 0.05,
+    doğrulama normal 9.009 / anormal 10.095, aday eşikler yalnızca doğrulama skorları).
+    Kalibre eşik **0.538440**; doğrulama FPR 0.0253 (228/9.009), TP 2.770, FP 228, FN 7.325;
+    precision 0.9239, recall 0.2744, F1 0.4231, accuracy 0.6046, ROC-AUC 0.7537, PR-AUC 0.7836.
+  - Ölçekleme deneyi: aynı model `StandardScaler` ile fit edildiğinde doğrulama skorları
+    birebir aynı (max abs fark 0.0); üretimde sayısal ölçekleme yok. `contamination`
+    duyarlılığı: skorlar değişmiyor (max fark 0.0), yalnızca sklearn yerleşik `offset_`
+    değişiyor (auto 0.5000, 0.01 0.5770, 0.05 0.5373, 0.10 0.5092).
+  - Eğitim süresi: 119,1 sn (komut: `python -m src.train_model --include-behavioral` toplam
+    188,98 sn).
+- [x] **M5 — Model kaydı ve tahmin API'si**
+  - `models/isolation_forest.joblib` (3.242.373 bayt, SHA-256
+    `e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29`) ve
+    `models/model_metadata.json`: fitted `Pipeline(preprocessor, IsolationForest)`, eşik,
+    profil, şema, sürüm, hiperparametreler, doğrulama metrikleri, bilinen sınırlamalar.
+  - `src/predictor.py`: `Predictor` / `BehavioralPredictor`; artefakt SHA-256 doğrulaması,
+    metadata/artefakt tutarlılık kontrolleri (`ModelArtifactError`), Türkçe doğrulama hataları
+    (`InvalidRequestError`), `predict` / `predict_batch` (atomik toplu doğrulama, sıra koruma),
+    `prediction-result-v1` çıktısı; Joblib gidiş-dönüşü ve SHA-256 kurcalama testleri.
+  - `src/behavioral_data.py` + `data/fixtures/*.jsonl`: deterministik sentetik yerel
+    simülasyon (normal eğitim 1.500; doğrulama 450 normal + 300 SQLi + 300 XSS + 300 dizin
+    tarama; senaryo değerlendirme 500 normal + 250 × 3 saldırı kategorisi).
+  - Tamamlayıcı `models/isolation_forest_behavioral.joblib` (4.652.573 bayt, SHA-256
+    `c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882`) ve
+    `models/model_metadata_behavioral.json`; `behavioral-v1`, yalnızca sentetik veri.
+    Seçilen hiperparametreler `n_estimators=200, max_samples=1.0, max_features=0.5`;
+    eşik 0.579668 (doğrulama FPR 0.0489); doğrulama precision 0.9707, recall 0.8100,
+    F1 0.8831, ROC-AUC 0.9623, PR-AUC 0.9806. Gerçek CSIC metrikleriyle karıştırılmaz.
+  - `tests/test_model.py` (18 test) ve `tests/test_behavioral_model.py` (7 test) geçti; toplam
+    test paketi 82 test geçti.
 
 ## Bekleyen Kilometre Taşları
 
-- [ ] M4 — Isolation Forest eğitimi, hiperparametre araması, eşik kalibrasyonu
-- [ ] M5 — Model kaydı ve tahmin API'si
-- [ ] M6 — Nihai değerlendirme, senaryo değerlendirmesi, grafikler
+- [ ] M6 — Nihai değerlendirme, senaryo değerlendirmesi, grafikler (uygulama ve ilk çalıştırma
+      yapıldı; commit bekliyor)
 - [ ] M7 — Testler, lint, CI
 - [ ] M8 — Akademik rapor (Bölüm 2, 3, 4, 8) ve Türkçe README
 - [ ] M9 — Kişi 2 devir dokümanı
@@ -68,6 +103,8 @@ katmanı sunmak.
 
 - M2: `python -m pytest tests/test_dataset_loader.py -q` → 12 passed.
 - M3: `python -m pytest tests/test_feature_extractor.py tests/test_preprocessor.py -q` → 37 passed.
+- M4/M5: `python -m pytest -q` → 82 passed; `ruff check .` ve `ruff format --check .` temiz.
+- Gerçek eğitim: `python -m src.train_model --include-behavioral` → çıkış kodu 0 (188,98 sn).
 - M0 doğrulaması: `.venv` içinde kütüphane importları ve scikit-learn 1.10 Isolation Forest skor
   semantiği (`-score_samples`, `offset_`, `contamination` etkisizliği) çalıştırılarak doğrulandı.
 
@@ -86,8 +123,10 @@ katmanı sunmak.
 
 ## Sonraki Somut Uygulama Adımları
 
-1. `src/train_model.py` ile hiperparametre araması + eşik kalibrasyonu + artefakt kaydı.
-2. `src/predictor.py`, `src/behavioral_data.py`, `src/evaluate.py`, testler, grafikler, rapor.
+1. `src/evaluate.py` çalıştırmasını (gerçek CSIC test + sentetik senaryo + Türkçe grafikler)
+   tamamla, testleri doğrula ve M6 commit'ini gönder.
+2. GitHub Actions CI (`.github/workflows/ci.yml`) ekle; ardından Türkçe akademik rapor, README,
+   MODEL_CARD, HANDOFF_PERSON2 ve izlenebilirlik dokümanlarını tamamla.
 
 ## Önemli Mimari Kararlar
 

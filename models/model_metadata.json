@@ -1,0 +1,587 @@
+{
+  "artifact_version": "1",
+  "model_version": "1.0.0",
+  "profile": "core-http-v1",
+  "feature_schema_version": "1.0",
+  "model_family": "IsolationForest",
+  "trained_at_utc": "2026-12-16T16:16:38+00:00",
+  "score_definition": "anomaly_score = -IsolationForest.score_samples(X); larger = more anomalous; is_anomaly = anomaly_score > threshold",
+  "threshold_direction": "greater_than",
+  "threshold": 0.5384403345598547,
+  "threshold_calibration": {
+    "policy": "maximize_validation_f1_subject_to_fpr_budget",
+    "target_fpr": 0.05,
+    "threshold": 0.5384403345598547,
+    "decision_rule": "anomaly iff score > threshold (strict)",
+    "validation_normal_rows": 9009,
+    "validation_anomalous_rows": 10095,
+    "validation_tp": 2770,
+    "validation_fp": 228,
+    "validation_fn": 7325,
+    "validation_tn": 8781,
+    "validation_precision": 0.923949299533022,
+    "validation_recall": 0.2743932639920753,
+    "validation_fpr": 0.025308025308025308,
+    "validation_f1_score": 0.42312686168181474,
+    "candidates_considered": 3282
+  },
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_samples": 0.75,
+    "max_features": 0.5,
+    "contamination": "auto",
+    "bootstrap": false,
+    "random_state": 42
+  },
+  "hyperparameter_selection": {
+    "selection_metric": "validation_pr_auc (tie-break: validation_roc_auc)",
+    "threshold_policy": "maximize_validation_f1_subject_to_fpr_budget",
+    "target_fpr": 0.05,
+    "grid": {
+      "n_estimators": [
+        100,
+        200,
+        300
+      ],
+      "max_samples": [
+        "auto",
+        0.5,
+        0.75,
+        1.0
+      ],
+      "max_features": [
+        0.5,
+        0.75,
+        1.0
+      ]
+    },
+    "candidates_evaluated": 36,
+    "best_candidate_index": 6,
+    "best_hyperparameters": {
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.5,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42
+    },
+    "best_candidate_validation_metrics": {
+      "threshold": 0.5384403345598547,
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+      "positive_class": "anomaly",
+      "n_samples": 19104,
+      "n_actual_anomalies": 10095,
+      "n_actual_normals": 9009,
+      "tp": 2770,
+      "tn": 8781,
+      "fp": 228,
+      "fn": 7325,
+      "confusion_matrix": [
+        [
+          8781,
+          228
+        ],
+        [
+          7325,
+          2770
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.6046377721943048,
+      "precision": 0.923949299533022,
+      "recall": 0.2743932639920753,
+      "tpr": 0.2743932639920753,
+      "specificity": 0.9746919746919747,
+      "tnr": 0.9746919746919747,
+      "fpr": 0.025308025308025308,
+      "fnr": 0.7256067360079247,
+      "f1_score": 0.42312686168181474,
+      "f1": 0.42312686168181474,
+      "balanced_accuracy": 0.6245426193420249,
+      "roc_auc": 0.7536802144528741,
+      "pr_auc": 0.7836081819780947,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    }
+  },
+  "training": {
+    "training_rows": 26991,
+    "training_normal_rows": 26991,
+    "training_anomalous_rows": 0,
+    "validation_normal_rows": 9009,
+    "validation_anomalous_rows": 10095,
+    "random_seed": 42,
+    "split_seed": 42,
+    "numeric_scaling": false,
+    "load_seconds": 8.3209,
+    "split_seconds": 1.1865,
+    "feature_extraction_seconds": 2.4737,
+    "hyperparameter_search_seconds": 96.4496,
+    "total_training_seconds": 119.1266
+  },
+  "dataset": {
+    "name": "HTTP Dataset CSIC 2010",
+    "raw_files": {
+      "normalTrafficTraining.txt": {
+        "size_bytes": 20640988,
+        "sha256": "d3344377d4721b03b906ca232ab44bfd81b9c1356f967ec9d348532ec420f000"
+      },
+      "normalTrafficTest.txt": {
+        "size_bytes": 20599204,
+        "sha256": "f4526669566789be7fd99f79e1bc2989ab39e74ab7ed5d667621fe23dce4ea6f"
+      },
+      "anomalousTrafficTest.txt": {
+        "size_bytes": 16090299,
+        "sha256": "ec77d784966896330869c5b596ede6a716101c14b5f139144915bb10822a03e1"
+      }
+    },
+    "audit_path": "reports/metrics/dataset_audit.json",
+    "split_statistics_path": "reports/metrics/split_statistics.json",
+    "split_strategy": {
+      "normal_train_group_fraction_for_validation": 0.2,
+      "anomalous_test_fraction_for_validation": 0.4,
+      "train_validation_normal_split": "Group split by request fingerprint via SHA-256 hash bucket; a fingerprint appears in exactly one of train or validation_normal.",
+      "anomalous_split": "Deterministic SHA-256 hash bucket of record_id + fingerprint; the validation fraction calibrates thresholds and selects hyperparameters, the rest is held out for final evaluation.",
+      "test_normal": "Entire official normalTrafficTest.txt held out untouched.",
+      "held_out_test_never_used_for_selection": true
+    },
+    "split_counts": {
+      "train": 26991,
+      "validation_normal": 9009,
+      "validation_anomalous": 10095,
+      "validation": 19104,
+      "test_normal": 36000,
+      "test_anomalous": 14970,
+      "test": 50970
+    },
+    "split_duplicate_checks": {
+      "train_vs_validation_normal": {
+        "unique_fingerprints": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "train_vs_test_normal": {
+        "unique_fingerprints": 501,
+        "left_records": 19562,
+        "right_records": 19560
+      },
+      "validation_normal_vs_test_normal": {
+        "unique_fingerprints": 125,
+        "left_records": 7132,
+        "right_records": 7144
+      },
+      "train_vs_validation_anomalous": {
+        "unique_fingerprints": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "train_vs_test_anomalous": {
+        "unique_fingerprints": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "validation_anomalous_vs_test_anomalous": {
+        "unique_fingerprints": 1187,
+        "left_records": 4061,
+        "right_records": 5648
+      }
+    },
+    "test_partitions_used_during_training": false
+  },
+  "feature_columns": [
+    "method",
+    "url_length",
+    "path_length",
+    "query_length",
+    "path_segment_count",
+    "max_path_segment_length",
+    "query_param_count",
+    "max_param_value_length",
+    "encoded_char_count",
+    "encoded_char_ratio",
+    "special_char_count",
+    "special_char_ratio",
+    "digit_count",
+    "digit_ratio",
+    "unique_char_count"
+  ],
+  "categorical_features": [
+    "method"
+  ],
+  "numeric_features": [
+    "url_length",
+    "path_length",
+    "query_length",
+    "path_segment_count",
+    "max_path_segment_length",
+    "query_param_count",
+    "max_param_value_length",
+    "encoded_char_count",
+    "encoded_char_ratio",
+    "special_char_count",
+    "special_char_ratio",
+    "digit_count",
+    "digit_ratio",
+    "unique_char_count"
+  ],
+  "preprocessor_output_features": [
+    "method_GET",
+    "method_POST",
+    "url_length",
+    "path_length",
+    "query_length",
+    "path_segment_count",
+    "max_path_segment_length",
+    "query_param_count",
+    "max_param_value_length",
+    "encoded_char_count",
+    "encoded_char_ratio",
+    "special_char_count",
+    "special_char_ratio",
+    "digit_count",
+    "digit_ratio",
+    "unique_char_count"
+  ],
+  "validation_metrics": {
+    "threshold": 0.5384403345598547,
+    "score_direction": "higher_is_more_anomalous",
+    "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+    "positive_class": "anomaly",
+    "n_samples": 19104,
+    "n_actual_anomalies": 10095,
+    "n_actual_normals": 9009,
+    "tp": 2770,
+    "tn": 8781,
+    "fp": 228,
+    "fn": 7325,
+    "confusion_matrix": [
+      [
+        8781,
+        228
+      ],
+      [
+        7325,
+        2770
+      ]
+    ],
+    "confusion_matrix_labels": {
+      "rows": [
+        "normal",
+        "anomaly"
+      ],
+      "columns": [
+        "normal",
+        "anomaly"
+      ]
+    },
+    "accuracy": 0.6046377721943048,
+    "precision": 0.923949299533022,
+    "recall": 0.2743932639920753,
+    "tpr": 0.2743932639920753,
+    "specificity": 0.9746919746919747,
+    "tnr": 0.9746919746919747,
+    "fpr": 0.025308025308025308,
+    "fnr": 0.7256067360079247,
+    "f1_score": 0.42312686168181474,
+    "f1": 0.42312686168181474,
+    "balanced_accuracy": 0.6245426193420249,
+    "roc_auc": 0.7536802144528741,
+    "pr_auc": 0.7836081819780947,
+    "auc_defined": true,
+    "zero_division_policy": "undefined ratios are reported as 0.0"
+  },
+  "scaling_check": {
+    "production_uses_numeric_scaling": false,
+    "explanation": "Isolation Forest splits on per-feature thresholds and is invariant to monotone scaling; an otherwise identical StandardScaler pipeline is fit only to verify this empirically on validation scores.",
+    "standard_scaler_fit_seconds": 0.8431,
+    "max_abs_score_difference": 0.0,
+    "mean_abs_score_difference": 0.0,
+    "scores_equal_within_1e-12": true
+  },
+  "contamination_sensitivity": [
+    {
+      "contamination": "auto",
+      "builtin_offset": -0.5,
+      "builtin_threshold": 0.5,
+      "max_abs_score_diff_vs_selected": 0.0,
+      "note": "contamination only changes scikit-learn's offset_ (built-in threshold); tree structure and anomaly scores are unchanged",
+      "validation_metrics_at_builtin_threshold": {
+        "threshold": 0.5,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 4605,
+        "tn": 7518,
+        "fp": 1491,
+        "fn": 5490,
+        "confusion_matrix": [
+          [
+            7518,
+            1491
+          ],
+          [
+            5490,
+            4605
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6345791457286433,
+        "precision": 0.7554133858267716,
+        "recall": 0.4561664190193165,
+        "tpr": 0.4561664190193165,
+        "specificity": 0.8344988344988346,
+        "tnr": 0.8344988344988346,
+        "fpr": 0.1655011655011655,
+        "fnr": 0.5438335809806835,
+        "f1_score": 0.568834537706133,
+        "f1": 0.568834537706133,
+        "balanced_accuracy": 0.6453326267590755,
+        "roc_auc": 0.7536802144528741,
+        "pr_auc": 0.7836081819780947,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "contamination": 0.01,
+      "builtin_offset": -0.5769892734241787,
+      "builtin_threshold": 0.5769892734241787,
+      "max_abs_score_diff_vs_selected": 0.0,
+      "note": "contamination only changes scikit-learn's offset_ (built-in threshold); tree structure and anomaly scores are unchanged",
+      "validation_metrics_at_builtin_threshold": {
+        "threshold": 0.5769892734241787,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 1821,
+        "tn": 8939,
+        "fp": 70,
+        "fn": 8274,
+        "confusion_matrix": [
+          [
+            8939,
+            70
+          ],
+          [
+            8274,
+            1821
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5632328308207705,
+        "precision": 0.9629825489159175,
+        "recall": 0.18038632986627043,
+        "tpr": 0.18038632986627043,
+        "specificity": 0.9922299922299922,
+        "tnr": 0.9922299922299922,
+        "fpr": 0.00777000777000777,
+        "fnr": 0.8196136701337295,
+        "f1_score": 0.30385449691306526,
+        "f1": 0.30385449691306526,
+        "balanced_accuracy": 0.5863081610481313,
+        "roc_auc": 0.7536802144528741,
+        "pr_auc": 0.7836081819780947,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "contamination": 0.05,
+      "builtin_offset": -0.5373396522757103,
+      "builtin_threshold": 0.5373396522757103,
+      "max_abs_score_diff_vs_selected": 0.0,
+      "note": "contamination only changes scikit-learn's offset_ (built-in threshold); tree structure and anomaly scores are unchanged",
+      "validation_metrics_at_builtin_threshold": {
+        "threshold": 0.5373396522757103,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 3144,
+        "tn": 8254,
+        "fp": 755,
+        "fn": 6951,
+        "confusion_matrix": [
+          [
+            8254,
+            755
+          ],
+          [
+            6951,
+            3144
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5966289782244556,
+        "precision": 0.806360605283406,
+        "recall": 0.3114413075780089,
+        "tpr": 0.3114413075780089,
+        "specificity": 0.9161949161949162,
+        "tnr": 0.9161949161949162,
+        "fpr": 0.08380508380508381,
+        "fnr": 0.6885586924219911,
+        "f1_score": 0.4493354294697728,
+        "f1": 0.4493354294697728,
+        "balanced_accuracy": 0.6138181118864625,
+        "roc_auc": 0.7536802144528741,
+        "pr_auc": 0.7836081819780947,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "contamination": 0.1,
+      "builtin_offset": -0.5091855141404881,
+      "builtin_threshold": 0.5091855141404881,
+      "max_abs_score_diff_vs_selected": 0.0,
+      "note": "contamination only changes scikit-learn's offset_ (built-in threshold); tree structure and anomaly scores are unchanged",
+      "validation_metrics_at_builtin_threshold": {
+        "threshold": 0.5091855141404881,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 3954,
+        "tn": 7600,
+        "fp": 1409,
+        "fn": 6141,
+        "confusion_matrix": [
+          [
+            7600,
+            1409
+          ],
+          [
+            6141,
+            3954
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6047948073701842,
+        "precision": 0.7372739138541861,
+        "recall": 0.39167904903417533,
+        "tpr": 0.39167904903417533,
+        "specificity": 0.8436008436008436,
+        "tnr": 0.8436008436008436,
+        "fpr": 0.15639915639915639,
+        "fnr": 0.6083209509658246,
+        "f1_score": 0.5115797645232242,
+        "f1": 0.5115797645232242,
+        "balanced_accuracy": 0.6176399463175095,
+        "roc_auc": 0.7536802144528741,
+        "pr_auc": 0.7836081819780947,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    }
+  ],
+  "training_environment": {
+    "python": "3.13.5",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "joblib": "1.6.0"
+  },
+  "known_limitations": [
+    "Birincil model (core-http-v1) yalnızca HTTP metodu ve normalize edilmiş URL'yi kullanır; CSIC 2010'da durum kodu, zaman damgası, istemci IP'si, istek hızı ve yanıt bilgisi yoktur ve eğitimde uydurulmaz.",
+    "CSIC 2010 anormal isteklerinin önemli bir bölümü (POST/PUT) saldırı yükünü gövdede taşır; birincil profil gövdeyi görmediği için bu istekleri yalnızca URL istatistikleriyle değerlendirebilir ve tipik olarak kaçırır.",
+    "Resmi normalTrafficTraining ve normalTrafficTest dosyaları arasında doğal istek tekrarları vardır; resmi test bölümü bozulmadan bırakılmıştır, ayrıca duyarlılık analizi raporlanır.",
+    "Eşik doğrulama setinde FPR <= 0.05 kısıtı altında F1 en büyüklemesiyle kalibre edilmiştir; gerçek üretim trafiğinde dağılım kayması nedeniyle FPR/TPR farklı olabilir.",
+    "anomaly_score bir olasılık değildir; yalnızca göreli anormallik sıralaması ve eşik kararı için kullanılır.",
+    "Tamamlayıcı behavioral-v1 modeli yalnızca sentetik simülasyon verisiyle eğitilir; gerçek CSIC 2010 sonuçlarıyla karıştırılmaz ve saha doğrulaması yapılmamıştır."
+  ],
+  "references": [
+    {
+      "key": "liu2008",
+      "citation": "Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2008). Isolation Forest. Proceedings of the 8th IEEE International Conference on Data Mining (ICDM), 413-422.",
+      "doi": "10.1109/ICDM.2008.17"
+    },
+    {
+      "key": "liu2012",
+      "citation": "Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2012). Isolation-Based Anomaly Detection. ACM Transactions on Knowledge Discovery from Data, 6(1), Article 3.",
+      "doi": "10.1145/2133360.2133363"
+    },
+    {
+      "key": "csic2010",
+      "citation": "Torrano-Gimenez, C., Perez-Villegas, A., & Alvarez Maranon, G. (2010). HTTP Dataset CSIC 2010. Information Security Institute, Spanish National Research Council (CSIC). http://www.iec.csic.es/dataset/",
+      "url": "http://www.iec.csic.es/dataset/"
+    },
+    {
+      "key": "pedregosa2011",
+      "citation": "Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, 12, 2825-2830."
+    },
+    {
+      "key": "chandola2009",
+      "citation": "Chandola, V., Banerjee, A., & Kumar, V. (2009). Anomaly Detection: A Survey. ACM Computing Surveys, 41(3), Article 15.",
+      "doi": "10.1145/1541880.1541882"
+    }
+  ],
+  "artifact": {
+    "file": "isolation_forest.joblib",
+    "sha256": "e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29",
+    "size_bytes": 3242373,
+    "compression": "joblib compress=3"
+  },
+  "reports": {
+    "validation_results_json": "reports/metrics/validation_results.json",
+    "validation_results_csv": "reports/metrics/validation_results.csv",
+    "dataset_audit_json": "reports/metrics/dataset_audit.json",
+    "split_statistics_json": "reports/metrics/split_statistics.json"
+  }
+}
