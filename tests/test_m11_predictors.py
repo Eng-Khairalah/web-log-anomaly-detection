@@ -262,3 +262,66 @@ def test_method_threshold_metadata_mismatch_is_rejected(tmp_path: Path) -> None:
     )
     with pytest.raises(ModelArtifactError, match="method_thresholds"):
         ExtendedHttpPredictor(missing_meta_dir)
+
+
+MODELS_DIR = Path(__file__).resolve().parents[1] / "models"
+
+
+def test_committed_m11_artifacts_load_and_metadata_is_consistent() -> None:
+    default = Predictor(MODELS_DIR)
+    assert default.profile == CORE_PROFILE
+    assert default.model_version == "1.0.0"
+    assert default.threshold == pytest.approx(0.5384403345598547)
+    assert default.method_thresholds == {}
+    assert default.metadata["feature_schema_version"] == "1.0"
+
+    specs = {
+        CORE_V2_PROFILE: (CoreHttpV2Predictor, "2.0.0-candidate"),
+        EXTENDED_PROFILE: (ExtendedHttpPredictor, "1.0.0-extended-candidate"),
+    }
+    for profile, (expected_cls, expected_version) in specs.items():
+        predictor = select_predictor(profile, model_dir=MODELS_DIR)
+        assert type(predictor) is expected_cls
+        assert predictor.profile == profile
+        assert predictor.model_version == expected_version
+        metadata = predictor.metadata
+        assert metadata["feature_schema_version"] == "1.1"
+        assert predictor.threshold == pytest.approx(metadata["threshold"])
+        assert predictor.method_thresholds == metadata["method_thresholds"]
+        assert set(predictor.method_thresholds) == {"GET", "POST"}
+        artifact_path = MODELS_DIR / metadata["artifact"]["file"]
+        assert artifact_path.stat().st_size == metadata["artifact"]["size_bytes"]
+        assert (
+            hashlib.sha256(artifact_path.read_bytes()).hexdigest() == metadata["artifact"]["sha256"]
+        )
+
+
+def test_committed_candidate_predictors_apply_effective_thresholds() -> None:
+    extended = ExtendedHttpPredictor(MODELS_DIR)
+    with pytest.raises(InvalidRequestError, match="body"):
+        extended.predict({"method": "GET", "url": "/tienda1/index.jsp"})
+    results = extended.predict_batch(
+        [
+            {"method": "GET", "url": "/tienda1/index.jsp", "body": ""},
+            {
+                "method": "POST",
+                "url": "/tienda1/publico/anadir.jsp?id=3",
+                "body": "nombre=%3Cscript%3Ealert(1)%3C/script%3E",
+            },
+        ]
+    )
+    assert [item["threshold"] for item in results] == [
+        extended.method_thresholds["GET"],
+        extended.method_thresholds["POST"],
+    ]
+    for item in results:
+        assert item["is_anomaly"] is (item["anomaly_score"] > item["threshold"])
+        assert item["profile"] == EXTENDED_PROFILE
+        assert set(item) == {
+            "anomaly_score",
+            "threshold",
+            "is_anomaly",
+            "label",
+            "model_version",
+            "profile",
+        }
