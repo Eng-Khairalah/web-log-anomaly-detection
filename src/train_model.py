@@ -184,6 +184,7 @@ def _atomic_write_json(path: Path, payload: Any) -> None:
     tmp_path.write_text(
         json.dumps(_to_builtin(payload), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     tmp_path.replace(path)
 
