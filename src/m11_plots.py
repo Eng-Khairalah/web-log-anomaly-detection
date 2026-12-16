@@ -72,9 +72,17 @@ def _configure_style() -> None:
     )
 
 
-def _save_figure(fig: plt.Figure, output_path: Path) -> Path:
+def _save_figure(
+    fig: plt.Figure,
+    output_path: Path,
+    *,
+    tight_rect: tuple[float, float, float, float] | None = None,
+) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.tight_layout()
+    if tight_rect is None:
+        fig.tight_layout()
+    else:
+        fig.tight_layout(rect=tight_rect)
     fig.savefig(output_path, bbox_inches="tight")
     plt.close(fig)
     return output_path
@@ -118,10 +126,16 @@ def plot_baseline_vs_candidate(
         ax.set_ylabel("Değer")
         ax.set_title(title)
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False)
-    fig.suptitle("Temel model ve M11 adaylarının temel metrik karşılaştırması", y=1.06)
-    fig.subplots_adjust(top=0.80)
-    return _save_figure(fig, output_path)
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.92),
+        ncol=4,
+        frameon=False,
+    )
+    fig.suptitle("Temel model ve M11 adaylarının temel metrik karşılaştırması", y=0.99)
+    return _save_figure(fig, output_path, tight_rect=(0.0, 0.0, 1.0, 0.86))
 
 
 def plot_precision_recall_curves(
