@@ -17,8 +17,10 @@
 > Bölüm 1 (Giriş), Bölüm 5 (Sistem Mimarisi ve Log Analizi), Bölüm 6 (Gerçek Zamanlı Tespit ve
 > Uyarı Sistemi), Bölüm 7 (Saldırı Senaryoları ve Sistem Testleri) ve Bölüm 9 (Tamamlanma
 > Kriterleri) ortak veya Kişi 2 sorumluluğundadır ve bu dosyaya dâhil edilmemiştir. Bu rapordaki
-> tüm sayısal değerler, depodaki `reports/metrics/` altında saklanan JSON/CSV çıktılarından ve
-> gerçekten çalıştırılmış komutlardan alınmıştır; hiçbir veri, metrik veya atıf uydurulmamıştır.
+> tüm sayısal değerler, depodaki `reports/metrics/` ve `reports/optimization/` altında saklanan
+> JSON/CSV çıktılarından ve gerçekten çalıştırılmış komutlardan alınmıştır; hiçbir veri, metrik
+> veya atıf uydurulmamıştır. M10 temel bulguları korunmuş; M11 optimizasyon bulguları Bölüm 3.7,
+> 4.8 ve 8.9–8.13'e eklenmiştir.
 
 ## Bölüm 2 — Anomali Tespitinin Teorik Temelleri
 
@@ -342,6 +344,80 @@ saklanır. Core profil için ön işleme çıktısı 16 sütun (`method_GET`, `m
 doğrulama setinin `Predictor` API'siyle yeniden skorlanması sonucu metadata'daki eğitim zamanı
 doğrulama metrikleriyle birebir aynıdır (maksimum fark 0,0; Bölüm 8.1).
 
+### 3.7 M11 genişletilmiş profilleri, şema sürümü 1.1 ve gruplanmış iç protokol
+
+Bölüm 3.1–3.6'daki M10 veri, özellik ve bölümleme bulguları değiştirilmemiştir. M11 kapsamında
+gerçek CSIC 2010 verisinde POST/PUT zayıflığını araştırmak için iki yeni aday profili
+tanımlanmış ve M10 geliştirme aşamasında görülmüş kayıtlar sızıntı kontrollü yeni bir iç
+protokolle (`m11-dev-grouped-v1`) yeniden bölümlenmiştir. Eski `core-http-v1` ve
+`behavioral-v1` profilleri `"1.0"` şemasında, eski artefaktlar ve varsayılan `Predictor`
+değiştirilmeden korunmuştur; yeni profiller `"1.1"` şemasını kullanır (Tablo 3.5, Tablo 3.6).
+
+**Tablo 3.5 — M11 özellik profilleri ve şema sürümleri (`src/feature_extractor.py`)**
+
+| Profil | Şema | Sütun | Sayısal | Erişim logu uyumu | Gövde | Rol |
+|---|---|---:|---:|---|---|---|
+| `core-http-v1` | 1.0 | 15 | 14 | Evet | Kullanılmaz | M10 birincil model / varsayılan `Predictor` |
+| `behavioral-v1` | 1.0 | 18 | 17 | Ayrı sentetik model | Kullanılmaz | Tamamlayıcı sentetik model |
+| `core-http-v2` | 1.1 | 18 | 17 | Evet | Kullanılmaz | M11 aday profili |
+| `extended-http-v1` | 1.1 | 24 | 23 | Hayır (gövde gerekir) | Açıkça sağlanmalı | M11 aday profili |
+
+**Tablo 3.6 — M11 yeni profillerin ek özellikleri**
+
+| Profil | Özellik | Tanım |
+|---|---|---|
+| `core-http-v2`, `extended-http-v1` | `query_encoded_ratio` | Sorgu dizesindeki `%XX` biçimli bayt sayısının sorgu uzunluğuna oranı |
+| `core-http-v2`, `extended-http-v1` | `query_special_char_ratio` | Decode edilmiş sorgudaki özel karakter sayısının uzunluğa oranı |
+| `core-http-v2`, `extended-http-v1` | `url_letter_ratio` | Decode edilmiş hedefteki harf sayısının uzunluğa oranı |
+| `extended-http-v1` | `query_entropy` | Decode edilmiş sorgunun Shannon entropisi |
+| `extended-http-v1` | `query_param_value_length_mean` | Decode edilmiş parametre değerlerinin ortalama uzunluğu |
+| `extended-http-v1` | `body_encoded_ratio` | Ham gövdedeki `%XX` bayt sayısının gövde uzunluğuna oranı |
+| `extended-http-v1` | `body_special_char_ratio` | Decode edilmiş gövdedeki özel karakter oranı |
+| `extended-http-v1` | `body_non_alnum_ratio_ns` | `unquote_plus` sonrası alfasayısal ve boşluk olmayan karakter oranı |
+| `extended-http-v1` | `body_length` | Ham gövde metninin karakter uzunluğu |
+
+Bu özellikler yalnızca yapısal ve istatistiksel büyüklüklerdir; anahtar kelime listesi, imza
+kuralı veya saldırı türü etiketi kullanılmaz. `extended-http-v1` isteklerinde `body` açıkça
+sağlanmalıdır; eksik veya `null` gövde `InvalidRequestError` ile reddedilir (boş metin `""`
+geçerlidir). Gövde standart erişim loglarında bulunmadığından `extended-http-v1` erişim logu
+uyumlu değildir; yalnızca erişim logu kullanılabilen ortamlarda `core-http-v1` veya
+`core-http-v2` kullanılabilir.
+
+M11 iç protokolü (`m11-dev-grouped-v1`, seed 42) yalnızca M10 geliştirme aşamasında görülen
+verileri kullanır: `normalTrafficTraining.txt`'nin 36.000 normal kaydı %60/%20/%20 oranında
+`train_normal`/`val_normal`/`eval_normal` kümelerine, M10 doğrulama-anormal payındaki 10.095
+anomali kaydı ise metot içinde %50/%50 oranında `val_anomalous`/`eval_anomalous` kümelerine
+gruplanmış parmak izi kovalarıyla bölünmüştür (Tablo 3.7). Resmi test bölümleri M11
+bölümlemesinde kullanılmamış ve resmi test kayıt kimlikleriyle kesişim 0 bulunmuştur.
+
+**Tablo 3.7 — `m11-dev-grouped-v1` gruplanmış iç bölümler (`reports/optimization/m11_protocol.json`)**
+
+| Bölüm | Kayıt | GET | POST | PUT | Kanonik grup |
+|---|---:|---:|---:|---:|---:|
+| `train_normal` | 20.036 | 15.530 | 4.506 | 0 | 5.820 |
+| `val_normal` | 8.004 | 5.994 | 2.010 | 0 | 1.938 |
+| `val_anomalous` | 5.168 | 3.331 | 1.779 | 58 | 3.598 |
+| `eval_normal` | 7.960 | 6.476 | 1.484 | 0 | 1.886 |
+| `eval_anomalous` | 4.927 | 2.779 | 2.047 | 101 | 3.501 |
+
+Kanonik grup anahtarı `sha256(method + "\n" + kanonik origin-form URL + "\n" + body)` olup
+yüzde-kodlama hex büyük/küçük harf farkı ve parametre sırası farkı aynı grupta toplanır. Tüm
+ikili bölüm çiftlerinde kanonik grup ve tam parmak izi kesişimi 0'dır
+(`canonical_group_leakage_total = 0`, `exact_fingerprint_leakage_total = 0`). Kaba yapısal
+şablon (sayfa/parametre iskeleti) tekrarları CSIC 2010'un doğası gereği sürer ve tanısal olarak
+raporlanır (örneğin `val_anomalous` ↔ `eval_anomalous` 101 ortak şablon; bu şablonlar rastgele
+değerlerle üretilen farklı istekleri temsil eder). Bu nedenle M11 sonuçları yeni ve bağımsız bir
+saha doğrulaması değil, sızıntı kontrollü iç geliştirme değerlendirmesidir.
+
+M10 birincil modeli 36.000 `normalTrafficTraining` kaydının tamamını geliştirme sürecinde
+(26.991 eğitim + 9.009 doğrulama) gördüğünden, M11'in normal bölümleri bu kayıtların yeniden
+gruplanması olduğu için `baseline_m10` satırı iç değerlendirmede kontamine/tarihsel referanstır;
+temiz protokol karşılaştırması aynı bölümlerle yeniden eğitilen `baseline_m11_refit` üzerinden
+yapılır. Resmi test bölümü M10'da gözlemlendiğinden resmi test karşılaştırmaları yalnızca
+dondurma sonrası betimsel kıyaslamadır. Ayrıntılar
+`reports/optimization/M11_EVALUATION_PROTOCOL.md` ve `reports/optimization/m11_protocol.json`
+dosyalarındadır.
+
 ## Bölüm 4 — Isolation Forest Modeli, Eğitim ve Kalibrasyon
 
 ### 4.1 Eğitim hattı ve deneysel kurulum
@@ -542,6 +618,74 @@ doğrulaması yapılmamıştır ve Bölüm 8.5'te gerçek CSIC 2010 sonuçların
 sunulmuştur. Üretimde `status_code`, `request_rate` ve `failed_request_ratio` alanları
 sağlanmadığında model eksik değerleri eğitim medyanıyla doldurur; dizin tarama ayrımı için bu
 alanların Kişi 2'nin akış toplulaştırıcısı tarafından sağlanması gerekir.
+
+### 4.8 M11 optimizasyon deneyleri: aday profiller, arama ve eşik kalibrasyonu
+
+M11 kapsamında M10 doğrulama bölümlerinde yapılan kök neden analizi
+(`reports/optimization/root_cause_analysis.md`) M10 modelinin doğrulamada 0,9239 kesinlik ve
+0,0253 FPR gösterirken yalnızca 0,2744 duyarlılık (F1 0,4231) ürettiğini; yanlış negatiflerin
+%52,2'sinin POST, %45,6'sının GET, %2,2'sinin PUT olduğunu göstermiştir. POST 3.826 anormal
+istekte TP 0, PUT 159 anormal istekte TP 0'dır; doğrulama POST anomalilerinin tamamı eğitimde
+görülen 8 POST URL'sini kullanır. Anormal POST gövdelerinde `body_special_char_ratio` ortalaması
+0,0163 (normal POST 0,0001) ve ortalama `%` sayısı 5,04 (normal 1,19) bulunmuştur. Bu bulgular
+gövde ve ek URL yapısal istatistiklerinin ayrı aday profillerle sınanmasını yönlendirmiştir.
+
+M11.4 deneyi (`scripts/m11_optimization_experiment.py`, tohum 42) özellik grubu ablasyonunu,
+hiperparametre ızgarasını ve eşik kalibrasyonunu yalnızca `val_normal` (8.004) ve
+`val_anomalous` (5.168) kümelerinde yürütür; `eval_normal` (7.960) + `eval_anomalous` (4.927)
+bölümleri seçim sonrası ilk kez iç değerlendirmede, resmi test ise yalnızca dondurma sonrası
+betimsel kıyaslamada kullanılır. Izgara her profil için 48 adaydan oluşur (`n_estimators` ∈
+{100, 200, 300}, `max_samples` ∈ {0,33, 0,5, 0,75, 1,0}, `max_features` ∈ {0,2, 0,3, 0,4, 0,5};
+toplam 144 fit); diğer parametreler `contamination="auto"`, `bootstrap=False`,
+`random_state=42`'dir. Seçim ölçütü doğrulama PR-AUC'si (eşitlikte doğrulama ROC-AUC'si, sonra
+ızgara sırası), eşik politikası ise doğrulama F1'ini FPR ≤ 0,05 kısıtı altında büyüklemektir.
+M10 ile karşılaştırma için `core-http-v1` protokol gereği yalnızca global eşikle yeniden
+eğitilmiştir (`baseline_m11_refit`).
+
+Metot bazlı eşik politikası yalnızca doğrulamada en az 100 normal ve 50 anomali desteği olan
+`GET` ve `POST` metotlarına ayrı eşik kalibre eder; `PUT` ve bilinmeyen metotlar her zaman
+global eşiğe düşer. Metot bazlı şema yalnızca doğrulama F1'i global eşiğin F1'inden kesin
+yüksekse ve doğrulama FPR'ı bütçeyi aşmıyorsa seçilir; aksi hâlde global eşik kullanılır.
+Tablo 4.5 seçilen adayları ve doğrulama metriklerini, Tablo 4.6 aday artefaktlarını
+göstermektedir.
+
+**Tablo 4.5 — M11 hiperparametre seçimi ve etkin doğrulama sonuçları (N = 13.172: 8.004 normal + 5.168 anomali)**
+
+| Profil / rol | Aday | `n_estimators` | `max_samples` | `max_features` | Eşik şeması | Kesinlik | Duyarlılık | F1 | FPR | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| `core-http-v1` (M11 refit) | 11 | 100 | 0,75 | 0,5 | `global` | 0,8184 | 0,3489 | 0,4892 | 0,0500 | 0,8236 | 0,7563 |
+| `core-http-v2` | 9 | 100 | 0,75 | 0,3 | `method_aware` | 0,8594 | 0,3535 | 0,5010 | 0,0374 | 0,8211 | 0,7687 |
+| `extended-http-v1` | 10 | 100 | 0,75 | 0,4 | `method_aware` | 0,8908 | 0,6012 | 0,7179 | 0,0476 | 0,8865 | 0,8404 |
+
+Global eşikle karşılaştırma: `core-http-v2` için doğrulama F1 0,4784 / FPR 0,0497 iken
+metot bazlı şema F1 0,5010 / FPR 0,0374 üretir; `core-http-v2` GET eşiği 0,5299868401533097
+ile doğrulama GET F1 0,6145 / FPR 0,0499, POST eşiği 0,4873825916308537 ile doğrulama POST
+TP 217 / FPR 0 / F1 0,2174 değerlerini verir. `extended-http-v1` için global eşik doğrulama F1
+0,7135 / FPR 0,0469 iken metot bazlı eşiklerde F1 0,7179 / FPR 0,0476'dır (GET eşiği
+0,5063294797404153 ile GET F1 0,7040 / FPR 0,0487; POST eşiği 0,5074613315569155 ile POST F1
+0,7563 / FPR 0,0443). `core-http-v1` refit global eşiği 0,5151405573799533'tür.
+
+**Tablo 4.6 — M11 aday artefaktları, sürümleri ve eşikleri**
+
+| Profil | Sürüm | Artefakt | Boyut (bayt) | SHA-256 | Global eşik | GET eşiği | POST eşiği |
+|---|---|---|---:|---|---:|---:|---:|
+| `core-http-v2` | `2.0.0-candidate` | `models/isolation_forest_core_v2.joblib` | 2.250.405 | `9c9b0ce15bf4fa76fc41651f4f8f2116e39f547d9b99ddcb80ada42331454809` | 0,518754 | 0,529987 | 0,487383 |
+| `extended-http-v1` | `1.0.0-extended-candidate` | `models/isolation_forest_extended.joblib` | 2.912.438 | `bf205b5b10f8e4eb0efeecfe896c85e972c620ec1c115298949f95a090e33d1f` | 0,507461 | 0,506329 | 0,507461 |
+
+Aday artefaktlar `CoreHttpV2Predictor` ve `ExtendedHttpPredictor` sınıflarıyla yüklenir;
+`select_predictor(profile=...)` yardımcı fonksiyonu profil adına göre seçim yapar. Varsayılan
+`Predictor()` davranışı değişmemiştir (`core-http-v1`, `1.0.0`, eşik 0,5384403345598547). Her iki
+aday için metadata dosyaları (`models/model_metadata_core_v2.json`,
+`models/model_metadata_extended.json`) artefakt SHA-256, sürüm, profil, şema, eşik ve metot
+eşiklerini taşır; eşikler hem Joblib paketinde hem metadata'da saklanır ve yüklemede çapraz
+doğrulanır. Doğrulama kümesindeki 13.172 kayıt `Predictor` API'siyle yeniden skorlanmış;
+artefakt üzerinden doğrudan hesaplanan skorlarla API çıktıları arasındaki maksimum mutlak fark
+0,0, eşik farkı 0,0 ve kararlar %100 uyumlu bulunmuştur. M10 birincil
+(`e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29`) ve davranışsal
+(`c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882`) artefakt SHA-256'ları
+M11 çalıştırması öncesi ve sonrasında aynıdır.
+
+![Şekil 4.3 — M11 hiperparametre ızgarası: profillere göre doğrulama PR-AUC ve F1 karşılaştırması (seçilen adaylar yıldız).](figures/optimization/hyperparameter_search.png)
 
 ## Bölüm 8 — Performans Değerlendirmesi ve Bulgular
 
@@ -854,6 +998,10 @@ tamamlanmıştır (çalıştırma: https://github.com/Eng-Khairalah/web-log-anom
 Tüm testler ham CSIC verisine ihtiyaç duymayan küçük kontrollü fixture'lar ve gömülü test
 verileriyle çalışır.
 
+M11 optimizasyon eklentisiyle test paketi 107 teste genişlemiştir; son doğrulamada
+`python -m pytest -q` → 107 passed, `ruff check .` ve `ruff format --check .` temiz
+sonuçlanmıştır (Bölüm 8.13).
+
 **Tablo 8.8 — Rapor sayılarının kaynağı olan başlıca çıktı dosyaları**
 
 | Çıktı dosyası | İçerik | Bu raporda kullanıldığı yer |
@@ -898,6 +1046,315 @@ doğrulama setinde karşılaştırılması; (iii) Kişi 2'nin akış toplulaşt�
 sınanması; (iv) veri kayması izleme ve periyodik yeniden kalibrasyon mekanizması eklenmesi;
 (v) skorların olasılığa dönüştürülmesine ihtiyaç duyulursa ayrı bir kalibrasyon katmanının
 doğrulama setinde değerlendirilmesi.
+
+### 8.9 M11 gruplanmış iç değerlendirme ve belirsizlik analizi
+
+Bölüm 3.7'de tanımlanan `m11-dev-grouped-v1` protokolünde seçim yalnızca doğrulama
+bölümlerinde (`val_normal` 8.004 + `val_anomalous` 5.168) yapılmış; ilk temiz ölçüm
+`eval_normal` (7.960) + `eval_anomalous` (4.927) = 12.887 kayıt üzerinde alınmıştır
+(`reports/optimization/internal_eval_results.json`,
+`reports/optimization/internal_eval_summary.csv`). Etkin eşik kuralı her zaman kesin
+`anomaly_score > effective_threshold` olup metot bazlı eşiği olan modellerde GET/POST
+eşiği, diğer durumlarda global eşik uygulanır. Tablo 8.9 dört satırı karşılaştırır;
+`baseline_m10` satırı Bölüm 3.7'de açıklandığı gibi iç değerlendirmede kontamine olduğu
+için yalnızca tarihsel referanstır, temiz protokol karşılaştırması `baseline_m11_refit`
+üzerinden yapılır.
+
+**Tablo 8.9 — M11 gruplanmış iç değerlendirme (N = 12.887; 7.960 normal + 4.927 anomali; etkin eşikler)**
+
+| Model | Eşik düzeni | TP | TN | FP | FN | Kesinlik | Duyarlılık | F1 | FPR | ROC-AUC | PR-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M10 temel (tarihsel, kontamine referans) | `global` | 1.388 | 7.744 | 216 | 3.539 | 0,8653 | 0,2817 | 0,4250 | 0,0271 | 0,7022 | 0,6621 |
+| M11 refit `core-http-v1` (temiz referans) | `global` | 1.700 | 7.019 | 941 | 3.227 | 0,6437 | 0,3450 | 0,4493 | 0,1182 | 0,6334 | 0,6212 |
+| Aday `core-http-v2` | `method_aware` | 1.665 | 7.127 | 833 | 3.262 | 0,6665 | 0,3379 | 0,4485 | 0,1046 | 0,5521 | 0,5875 |
+| Aday `extended-http-v1` | `method_aware` | 2.740 | 7.050 | 910 | 2.187 | 0,7507 | 0,5561 | 0,6389 | 0,1143 | 0,7022 | 0,7174 |
+
+- Temiz referans `baseline_m11_refit`e göre `extended-http-v1` nokta farkları: kesinlik
+  +0,1070, duyarlılık +0,2111, F1 +0,1897, FPR −0,0039, ROC-AUC +0,0689, PR-AUC +0,0962'dir.
+  Yanlış negatifler 3.227'den 2.187'ye (−1.040, %32,2 azalma) inerken yanlış pozitifler
+  941'den 910'a gerilemiştir.
+- `core-http-v2` method-aware şeması iç değerlendirmede global şemasına göre F1'i
+  0,4706'dan 0,4485'e düşürür, FPR'ı 0,0510'dan 0,1046'ya çıkarır; global eşikli iç
+  sonucu (P 0,8017, R 0,3331, F1 0,4706, FPR 0,0510) adayın en iyi iç ölçümüdür ancak
+  `extended-http-v1`'in gerisindedir.
+- `baseline_m10` satırı yalnızca tarihsel referanstır: M10 modeli 36.000 normal kaydın
+  tamamını geliştirmede görmüştür; bu nedenle iç değerlendirmede düşük FPR gösterirken
+  aynı bölümlerle yeniden eğitilen `baseline_m11_refit` %11,82 FPR üretir.
+
+**Tablo 8.10 — İç değerlendirmede bootstrap %95 güven aralıkları (1.000 tekrar, seed 42, tabakalı yüzdelik yöntem)**
+
+| Model | F1 [%95 GA] | Duyarlılık [%95 GA] | Kesinlik [%95 GA] | FPR [%95 GA] | ROC-AUC [%95 GA] | PR-AUC [%95 GA] |
+|---|---|---|---|---|---|---|
+| M10 temel (tarihsel referans) | 0,4250 [0,4098; 0,4404] | 0,2817 [0,2695; 0,2945] | 0,8653 [0,8474; 0,8813] | 0,0271 [0,0235; 0,0309] | 0,7022 [0,6919; 0,7124] | 0,6621 [0,6518; 0,6728] |
+| M11 refit `core-http-v1` | 0,4493 [0,4355; 0,4627] | 0,3450 [0,3320; 0,3580] | 0,6437 [0,6269; 0,6596] | 0,1182 [0,1112; 0,1258] | 0,6334 [0,6231; 0,6439] | 0,6212 [0,6102; 0,6320] |
+| Aday `core-http-v2` | 0,4485 [0,4343; 0,4616] | 0,3379 [0,3253; 0,3503] | 0,6665 [0,6491; 0,6830] | 0,1046 [0,0980; 0,1117] | 0,5521 [0,5411; 0,5631] | 0,5875 [0,5762; 0,5979] |
+| Aday `extended-http-v1` | 0,6389 [0,6275; 0,6499] | 0,5561 [0,5419; 0,5697] | 0,7507 [0,7381; 0,7626] | 0,1143 [0,1077; 0,1212] | 0,7022 [0,6921; 0,7120] | 0,7174 [0,7077; 0,7273] |
+
+Bootstrap farkları `baseline_m10` referansına göre hesaplanmıştır
+(`bootstrap_confidence_intervals.differences_vs_reference`): `extended-http-v1` için
+ΔF1 +0,2139 [0,2015; 0,2276], Δduyarlılık +0,2744 [0,2616; 0,2868], Δkesinlik −0,1147
+[−0,1293; −0,0994], ΔFPR +0,0872 [0,0808; 0,0932], ΔPR-AUC +0,0553 [0,0464; 0,0636],
+ΔROC-AUC +0,0000 [−0,0098; 0,0102] (sıfırdan büyük olma olasılığı 0,506) hesaplanmıştır.
+F1, duyarlılık ve PR-AUC artışları belirgindir; ROC-AUC farkı sıfırı içerdiğinden
+belirgin değildir. Bu farklar kontamine M10 iç referansına göre olduğundan temiz
+karşılaştırma Tablo 8.9'daki `baseline_m11_refit` nokta farklarıdır.
+
+![Şekil 8.8 — M10 temeli ve M11 adaylarının iç değerlendirme ile betimsel resmi testte temel metrik karşılaştırması.](figures/optimization/baseline_vs_candidate_metrics.png)
+
+![Şekil 8.9 — M11 iç değerlendirme ve betimsel resmi test karışıklık matrisleri (satırlar gerçek sınıf, sütunlar tahmin).](figures/optimization/confusion_matrices.png)
+
+### 8.10 Metot kırılımı, eşik duyarlılığı ve yanlış negatif azalması
+
+Tablo 8.11 iç değerlendirmede metot bazında sonuçları verir
+(`reports/optimization/method_detection.csv`). Normal PUT kaydı hiçbir bölümde
+bulunmadığından PUT için FPR tanımsızdır; PUT metoduna metot bazlı eşik de kapsam dışıdır.
+
+**Tablo 8.11 — İç değerlendirmede HTTP metoduna göre sonuçlar (etkin eşikler)**
+
+| Model | Metot | Normal / Anomali | TP | FP | FN | Duyarlılık | FPR | Kesinlik | F1 | ROC-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M10 temel | GET | 6.476 / 2.779 | 1.388 | 216 | 1.391 | 0,4995 | 0,0334 | 0,8653 | 0,6334 | 0,8764 |
+| M10 temel | POST | 1.484 / 2.047 | 0 | 0 | 2.047 | 0,0000 | 0,0000 | — | — | 0,2969 |
+| M10 temel | PUT | 0 / 101 | 0 | 0 | 101 | 0,0000 | — | — | — | — |
+| M11 refit | GET | 6.476 / 2.779 | 1.552 | 419 | 1.227 | 0,5585 | 0,0647 | 0,7874 | 0,6535 | 0,8100 |
+| M11 refit | POST | 1.484 / 2.047 | 148 | 522 | 1.899 | 0,0723 | 0,3518 | 0,2209 | 0,1089 | 0,2968 |
+| M11 refit | PUT | 0 / 101 | 0 | 0 | 101 | 0,0000 | — | — | — | — |
+| Aday `core-http-v2` | GET | 6.476 / 2.779 | 1.517 | 311 | 1.262 | 0,5459 | 0,0480 | 0,8299 | 0,6586 | 0,7618 |
+| Aday `core-http-v2` | POST | 1.484 / 2.047 | 148 | 522 | 1.899 | 0,0723 | 0,3518 | 0,2209 | 0,1089 | 0,2969 |
+| Aday `core-http-v2` | PUT | 0 / 101 | 0 | 0 | 101 | 0,0000 | — | — | — | — |
+| Aday `extended-http-v1` | GET | 6.476 / 2.779 | 1.668 | 302 | 1.111 | 0,6002 | 0,0466 | 0,8467 | 0,7025 | 0,7492 |
+| Aday `extended-http-v1` | POST | 1.484 / 2.047 | 1.072 | 608 | 975 | 0,5237 | 0,4097 | 0,6381 | 0,5753 | 0,6083 |
+| Aday `extended-http-v1` | PUT | 0 / 101 | 0 | 0 | 101 | 0,0000 | — | — | — | — |
+
+- `extended-http-v1` POST duyarlılığını 0'dan 0,5237'ye çıkarır ve GET F1'ini 0,7025'e
+  taşır; ancak POST normal FPR'ı 0,4097'dir (normal POST isteklerinin %41'i yanlış alarm).
+- `core-http-v2` POST duyarlılığı yalnızca 0,0723'tür; gövde görmediği için POST
+  ayrımını iyileştirmez. Metot bazlı POST eşiği doğrulamada 0 POST FPR'ı üretirken iç
+  değerlendirmede POST FPR'ını 0,3518'e taşımıştır.
+- PUT duyarlılığı tüm modellerde 0/101'dir.
+
+Eşik duyarlılığı analizi (`reports/optimization/threshold_sensitivity.csv`) her model
+için yalnızca doğrulamada farklı FPR bütçeleriyle kalibre edilen global eşiği kullanır;
+metot bazlı eşik kullanılmaz. Tablo 8.12 `extended-http-v1` satırlarını özetler.
+
+**Tablo 8.12 — `extended-http-v1` global eşik duyarlılığı (doğrulama bütçesi → iç değerlendirme)**
+
+| Hedef FPR bütçesi | Eşik | Doğrulama F1 | Doğrulama FPR | İç F1 | İç duyarlılık | İç kesinlik | İç FPR |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| %1 | 0,556061 | 0,4920 | 0,0100 | 0,5019 | 0,3400 | 0,9588 | 0,0090 |
+| %3 | 0,522678 | 0,5961 | 0,0290 | 0,6052 | 0,4563 | 0,8985 | 0,0319 |
+| %5 (seçilen) | 0,507461 | 0,7135 | 0,0469 | 0,6366 | 0,5527 | 0,7506 | 0,1137 |
+| %10 | 0,506329 | 0,7186 | 0,0516 | 0,6447 | 0,5657 | 0,7494 | 0,1171 |
+| %20 | 0,506329 | 0,7186 | 0,0516 | 0,6447 | 0,5657 | 0,7494 | 0,1171 |
+
+`core-http-v1` refit için iç FPR %5 bütçesinde 0,1182, %3 bütçesinde 0,0310'dur;
+`core-http-v2` için %5'te 0,0510 iken %10 bütçesinde 0,5319'a sıçrar. Bu sonuçlar,
+doğrulama kümesinden kalibre edilen %5 FPR bütçesinin gruplanmış iç değerlendirmeye
+doğrudan taşınmadığını gösterir; eşik seçimi dağılım kaymasına duyarlıdır. %3 bütçesiyle
+kalibre edilen eşik iç FPR'ı %3,19'a çeker ancak F1 0,6052'ye geriler.
+
+![Şekil 8.10 — M11 iç değerlendirmede HTTP metoduna göre duyarlılık ve FPR (PUT için normal kayıt yoktur).](figures/optimization/method_detection_rates.png)
+
+![Şekil 8.11 — Doğrulama FPR bütçesine göre doğrulama ve iç değerlendirme metriklerinin değişimi (düşey kesikli çizgi %5 bütçesi).](figures/optimization/threshold_sensitivity.png)
+
+![Şekil 8.12 — M11 iç değerlendirme ve betimsel resmi testte HTTP metoduna göre yanlış negatif sayıları (etkin eşikler).](figures/optimization/false_negative_reduction.png)
+
+### 8.11 Resmi testte betimsel kıyaslama ve araştırma hedefleri
+
+Resmi CSIC 2010 test bölümü (36.000 normal + 14.970 anomali = 50.970) M10 aşamasında
+zaten gözlemlendiği için M11'deki resmi test sonuçları yalnızca dondurma sonrası betimsel
+kıyaslamadır (`is_independent_confirmation=false`); yeni ve bağımsız bir doğrulama
+değildir (`reports/optimization/official_test_descriptive_results.json`,
+`official_test_descriptive_summary.csv`). M10 temel modeli satırı M10 yayınındaki
+sayaçlarla ve oranlarla birebir yeniden üretilmiştir (sayılar aynı, oran farkı < 1e-9).
+
+**Tablo 8.13 — Resmi testte betimsel kıyaslama (N = 50.970; dondurma sonrası, betimsel)**
+
+| Model | Eşik düzeni | TP | TN | FP | FN | Kesinlik | Duyarlılık | F1 | FPR | Doğruluk | Dengeli doğ. | ROC-AUC | PR-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M10 temel `core-http-v1` | `global` | 3.988 | 34.904 | 1.096 | 10.982 | 0,7844 | 0,2664 | 0,3977 | 0,0304 | 0,7630 | 0,6180 | 0,7722 | 0,6202 |
+| M11 refit `core-http-v1` | `global` | 5.149 | 32.915 | 3.085 | 9.821 | 0,6253 | 0,3440 | 0,4438 | 0,0857 | 0,7468 | 0,6291 | 0,7548 | 0,6045 |
+| Aday `core-http-v2` | `method_aware` | 5.127 | 33.472 | 2.528 | 9.843 | 0,6698 | 0,3425 | 0,4532 | 0,0702 | 0,7573 | 0,6361 | 0,7395 | 0,6045 |
+| Aday `extended-http-v1` | `method_aware` | 8.537 | 33.088 | 2.912 | 6.433 | 0,7457 | 0,5703 | 0,6463 | 0,0809 | 0,8167 | 0,7447 | 0,8258 | 0,7255 |
+
+- `extended-http-v1` M10 temeline göre F1'i +0,2486, duyarlılığı +0,3039, ROC-AUC'u
+  +0,0536 ve PR-AUC'u +0,1053 yükseltir; TP 3.988'den 8.537'ye çıkar, FN 10.982'den
+  6.433'e düşer (%41,4 azalma). Bedeli FP'nin 1.096'dan 2.912'ye çıkması (FPR %3,04 →
+  %8,09) ve kesinliğin 0,7844'ten 0,7457'ye gerilemesidir.
+- `core-http-v2` etkin F1 0,4532 ve FPR 0,0702 üretir; global eşikte F1 0,4496, FPR
+  0,0574'tür. Betimsel resmi testte de POST isteklerinin büyük bölümünü kaçırır.
+- M11 refit `core-http-v1` yalnızca 20.036 normal kayıtla (M10'un 26.991'ine karşılık
+  %60'ı) eğitildiğinden M10 modelinin yerini tutmaz; M10 temel modeli daha düşük FPR ve
+  daha yüksek ROC-AUC verir.
+
+**Tablo 8.14 — Resmi testte HTTP metoduna göre sonuçlar (etkin eşikler; M10 temel ve `extended-http-v1`)**
+
+| Model | Metot | Normal / Anomali | TP | FP | FN | Duyarlılık | FPR | Kesinlik | F1 | ROC-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M10 temel | GET | 28.000 / 8.978 | 3.988 | 1.096 | 4.990 | 0,4442 | 0,0391 | 0,7844 | 0,5672 | 0,8681 |
+| M10 temel | POST | 8.000 / 5.754 | 0 | 0 | 5.754 | 0,0000 | 0,0000 | — | — | 0,5121 |
+| M10 temel | PUT | 0 / 238 | 0 | 0 | 238 | 0,0000 | — | — | — | — |
+| Aday `extended-http-v1` | GET | 28.000 / 8.978 | 5.283 | 1.450 | 3.695 | 0,5884 | 0,0518 | 0,7846 | 0,6725 | 0,8479 |
+| Aday `extended-http-v1` | POST | 8.000 / 5.754 | 3.247 | 1.462 | 2.507 | 0,5643 | 0,1828 | 0,6895 | 0,6207 | 0,7789 |
+| Aday `extended-http-v1` | PUT | 0 / 238 | 7 | 0 | 231 | 0,0294 | — | 1,0000 | 0,0571 | — |
+
+`core-http-v2` resmi POST duyarlılığı refit ile aynı biçimde 0,1024, POST FPR'ı 0,1250'dir;
+gövde olmadığı için POST kazancı yalnızca `extended-http-v1`'de gerçekleşmiştir.
+`extended-http-v1` resmi testte POST FPR'ını %18,28'e, GET FPR'ını %5,18'e taşır; genel
+FPR hedefi %5'in üzerindedir. Normal PUT kaydı bulunmadığından PUT FPR'ı ölçülemez;
+`extended-http-v1` PUT anomali kayıtlarından yalnızca 7/238'ini yakalar.
+
+Araştırma hedefleri Kesinlik ≥ 0,80, Duyarlılık ≥ 0,60, F1 ≥ 0,65, ROC-AUC ≥ 0,85,
+FPR ≤ 0,05'tir. Tablo 8.15 bu hedefleri `extended-http-v1` için kümeler bazında
+özetler.
+
+**Tablo 8.15 — `extended-http-v1` araştırma hedefleri durumu**
+
+| Küme | Kesinlik | Duyarlılık | F1 | ROC-AUC | FPR | Hedeflerin durumu |
+|---|---:|---:|---:|---:|---:|---|
+| Doğrulama (seçim) | 0,8908 | 0,6012 | 0,7179 | 0,8865 | 0,0476 | 5/5 sağlanır (seçim iyimserliği) |
+| İç gruplanmış değerlendirme | 0,7507 | 0,5561 | 0,6389 | 0,7022 | 0,1143 | 0/5 (hiçbiri) |
+| Resmi test (betimsel) | 0,7457 | 0,5703 | 0,6463 | 0,8258 | 0,0809 | 0/5 (hiçbiri) |
+
+Doğrulama dışındaki kümelerde beş hedefin hiçbiri sağlanmaz; en yakın değerler resmi
+testte F1 0,6463 (hedef 0,65) ve duyarlılık 0,5703'tür (hedef 0,60). Bu nedenle M11
+adayı "hedefleri karşılayan model" olarak sunulmaz; iyileşme yönü ve maliyeti ölçülmüş
+bir araştırma adayıdır. `baseline_m11_refit` ve `core-http-v2` de iç değerlendirme ve
+betimsel resmi testte beş hedefi sağlamaz.
+
+![Şekil 8.13 — M11 iç değerlendirme ve betimsel resmi testte kesinlik-duyarlılık (PR) eğrileri.](figures/optimization/precision_recall_curves.png)
+
+### 8.12 M11 özellik ablasyonu, gecikme ve sınırlılıklar
+
+M11 kapsamında ortak referans hiperparametrelerle (`n_estimators=100`, `max_samples=0,75`,
+`max_features=0,4`, `contamination="auto"`, `bootstrap=False`, seed 42) 11 özellik grubu
+varyantı yalnızca doğrulama kümesinde eğitilip değerlendirilmiştir
+(`reports/optimization/feature_ablation.csv`; Tablo 8.16).
+
+**Tablo 8.16 — Özellik grubu ablasyonu (doğrulama kümesi; referans hiperparametreler)**
+
+| Varyant | Sayısal özellik | Kesinlik | Duyarlılık | F1 | FPR | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `core_v1_baseline` | 14 | 0,8347 | 0,3771 | 0,5195 | 0,0482 | 0,7953 | 0,7200 |
+| `core_v2_exported` | 17 | 0,8437 | 0,4114 | 0,5531 | 0,0492 | 0,8182 | 0,7560 |
+| `core_url5_no_body` | 19 | 0,9079 | 0,2519 | 0,3944 | 0,0165 | 0,7987 | 0,7035 |
+| `core_plus_body4` | 18 | 0,8686 | 0,5103 | 0,6429 | 0,0499 | 0,8570 | 0,8166 |
+| `extended_exported` | 23 | 0,8913 | 0,5948 | 0,7135 | 0,0469 | 0,8865 | 0,8404 |
+| `extended - body_encoded_ratio` | 22 | 0,8831 | 0,5290 | 0,6617 | 0,0452 | 0,8606 | 0,8090 |
+| `extended - body_special_char_ratio` | 22 | 0,8724 | 0,5290 | 0,6586 | 0,0500 | 0,8779 | 0,8325 |
+| `extended - body_non_alnum_ratio_ns` | 22 | 0,8791 | 0,4897 | 0,6291 | 0,0435 | 0,8672 | 0,8065 |
+| `extended - body_length` | 22 | 0,9066 | 0,5017 | 0,6460 | 0,0334 | 0,8687 | 0,8124 |
+| `extended - query_param_value_length_mean` | 22 | 0,8789 | 0,5491 | 0,6760 | 0,0489 | 0,8873 | 0,8450 |
+| `extended - query_entropy` | 22 | 0,8826 | 0,5700 | 0,6927 | 0,0490 | 0,8742 | 0,8263 |
+
+Gövde özellikleri en büyük katkıyı sağlar: gövde olmadan (core + 5 URL özelliği) F1
+0,3944'e düşerken 4 gövde özelliği eklemek F1'i 0,6429'a, tam `extended` profili
+0,7135'e çıkarır. `query_param_value_length_mean` çıkarıldığında doğrulama PR-AUC'u
+hafifçe 0,8450'ye (tam model 0,8404) ve ROC-AUC 0,8873'e yükselirken F1 0,6760'a düşer;
+bu özellik ileride yeniden değerlendirilmek üzere sınırlılıklarda not edilmiştir.
+Ablasyon referans hiperparametreleriyle yapılmıştır; seçilen hiperparametrelerle nihai
+metrikler Bölüm 8.9–8.11'dedir.
+
+![Şekil 8.14 — Özellik grubu ablasyonu: doğrulama kümesinde F1 ve PR-AUC karşılaştırması.](figures/optimization/feature_ablation.png)
+
+Gecikme ve artefakt boyutu ölçümü 5 ısınma sonrası 200 tek kayıt çağrısı ve 3 ısınma
+sonrası 10 tekrarlı 1.000 kayıtlık toplu çağrı üzerinden medyan olarak alınmıştır
+(Windows 11, Python 3.13.5; `reports/optimization/latency_benchmark.json`,
+`latency_benchmark.csv`; Tablo 8.17).
+
+**Tablo 8.17 — Gecikme ve artefakt boyutu (medyan; tek makine/oturum gözlemi)**
+
+| Model | Artefakt boyutu | Tek GET medyan (p95) | Tek POST medyan (p95) | Toplu 1.000 medyan | Toplu kayıt başına |
+|---|---:|---:|---:|---:|---:|
+| M10 temel `core-http-v1` | 3.242.373 bayt (3,09 MB) | 31,799 ms (50,408 ms) | 30,935 ms (44,497 ms) | 122,682 ms | 0,1227 ms |
+| Aday `core-http-v2` | 2.250.405 bayt (2,15 MB) | 31,362 ms (112,917 ms) | 31,155 ms (98,030 ms) | 250,875 ms | 0,2509 ms |
+| Aday `extended-http-v1` | 2.912.438 bayt (2,78 MB) | 47,600 ms (153,279 ms) | 46,116 ms (149,404 ms) | 286,586 ms | 0,2866 ms |
+
+Tek kayıt medyanları 31–48 ms aralığındadır; toplu çıkarımda `core-http-v2` M10'un
+yaklaşık 2,0 katı, `extended-http-v1` yaklaşık 2,3 katı süre harcar (kayıt başına
+sırasıyla 0,251 ve 0,287 ms). Artefakt boyutları M10'dan küçüktür; ancak tek kayıt p95
+kuyrukları adaylarda daha yüksektir. Ölçümler tek makine/oturum gözlemidir, üretim SLA'sı
+değildir.
+
+![Şekil 8.15 — Gecikme ve model boyutu karşılaştırması (tek kayıt ve 1.000 kayıtlık toplu çağrı).](figures/optimization/latency_and_model_size.png)
+
+M11 adaylarına özgü sınırlılıklar ve geçerlilik tehditleri:
+
+- **Sızıntı ve veri tekrar kullanımı:** M11 iç bölümleri M10 geliştirme verisinden
+  yeniden gruplanmıştır; kanonik grup ve tam parmak izi sızıntısı 0 olsa da CSIC 2010'un
+  doğası gereği kaba şablon tekrarları sürer. Resmi test M10'da gözlemlendiğinden M11
+  resmi test sayıları betimseldir; M10 temel satırı iç değerlendirmede kontaminatedir.
+- **Dağılım kayması ve eşik taşınabilirliği:** Doğrulamada %5 FPR bütçesiyle kalibre
+  edilen eşik gruplanmış iç değerlendirmede `extended-http-v1` için %11,43, refit için
+  %11,82, betimsel resmi testte %8,09 FPR üretir. Metot bazlı eşikler `core-http-v2`'de
+  iç değerlendirmeyi kötüleştirir. Eşik ve hiperparametre seçimi aynı doğrulama
+  bölümünü paylaştığından doğrulama metrikleri seçim iyimserliği taşır.
+- **Gövde gereksinimi:** `extended-http-v1` erişim loglarında bulunmayan açık `body`
+  alanına ihtiyaç duyar; eksik veya `null` gövde `InvalidRequestError` ile reddedilir,
+  boş metin `""` geçerlidir. Gövde toplanamayan ortamlarda `core-http-v1` kullanılmalıdır.
+  M10'un Bölüm 8.6'daki gövde profili bulunmadığı tespiti M10 kapsamı için geçerlidir;
+  M11.3'te aday olarak geliştirilen profil varsayılan model yapılmamıştır.
+- **PUT ve sınıf dengesizliği:** Hiçbir bölümde normal PUT kaydı yoktur; PUT FPR'ı
+  ölçülemez ve PUT duyarlılığı çok düşüktür (iç değerlendirme 0/101, betimsel resmi
+  test 7/238).
+- **Etiket ayrıntısı:** CSIC 2010'da kayıt bazında saldırı türü etiketi yoktur; yalnızca
+  normal/anomali ve HTTP metodu kırılımı raporlanabilir, SQL Injection/XSS gibi tür
+  başlıkları altında gerçek veri metriği sunulmamıştır.
+- **Sentetik model ayrımı:** `behavioral-v1` sentetik sonuçları bu karşılaştırmalara
+  dahil edilmemiş ve gerçek CSIC metrikleriyle karıştırılmamıştır.
+
+### 8.13 M11 yeniden üretilebilirliği, testler, çıktılar ve karar
+
+M11 deneyi tek komutla ve sabit tohumla yeniden üretilebilir:
+
+```powershell
+python scripts/m11_optimization_experiment.py
+python -m pytest -v
+ruff check .
+ruff format --check .
+```
+
+Bu proje çalıştırmasında `python scripts/m11_optimization_experiment.py` (tohum 42,
+kod commit'i `4113e22`) toplam 606,65 saniyede tamamlanmıştır: veri yükleme/bölme/özellik
+çıkarma 38,76 sn, ablasyon 16,91 sn, hiperparametre ızgarası 342,30 sn, dondurma ve
+artefakt kaydı 8,35 sn, iç değerlendirme ve bootstrap 76,44 sn, eşik duyarlılığı 1,26 sn,
+gecikme ölçümü 69,22 sn, betimsel resmi test 30,08 sn, grafikler 11,41 sn'dir. M10
+birincil ve davranışsal artefakt SHA-256'ları çalıştırma öncesi ve sonrasında aynı
+kalmıştır. M11 test paketi eklentisiyle toplam 107 test geçmiş, `ruff check .` ve
+`ruff format --check .` temiz sonuçlanmıştır.
+
+**Tablo 8.18 — M11 çıktı dosyaları ve bu raporda kullanıldığı yerler**
+
+| Çıktı dosyası | İçerik | Bu raporda kullanıldığı yer |
+|---|---|---|
+| `reports/optimization/M11_EVALUATION_PROTOCOL.md`, `m11_protocol.json`, `baseline_snapshot.json` / `.md`, `root_cause_analysis.md`, `root_cause_analysis_data.json` | Protokol, M10 temel anlık görüntüsü, kök neden analizi | Bölüm 3.7, 4.8, 8.9–8.12 |
+| `reports/optimization/hyperparameter_search.csv`, `candidate_selection.json`, `feature_ablation.csv`, `threshold_sensitivity.csv` / `.json` | Izgara, seçim, ablasyon ve eşik duyarlılığı | Bölüm 4.8, 8.10, 8.12 |
+| `reports/optimization/internal_eval_results.json`, `internal_eval_summary.csv`, `method_detection.csv` | İç gruplanmış değerlendirme, bootstrap güven aralıkları, metot kırılımı | Bölüm 8.9–8.10 |
+| `reports/optimization/official_test_descriptive_results.json`, `official_test_descriptive_summary.csv` | Dondurma sonrası betimsel resmi test kıyaslaması | Bölüm 8.11 |
+| `reports/optimization/latency_benchmark.json` / `.csv` | Gecikme ve artefakt boyutu ölçümleri | Bölüm 8.12 |
+| `reports/optimization/experiment_manifest.json` | 25 çıktının boyut/SHA-256 listesi, süreler, ortam, M10 artefakt değişmezliği | Bölüm 8.13 |
+| `reports/optimization/M11_OPTIMIZATION_REPORT.md` | M11 optimizasyon raporu (10 bölüm, tamamlayıcı belge) | Bölüm 3.7, 4.8, 8.9–8.13 |
+| `models/isolation_forest_core_v2.joblib`, `models/model_metadata_core_v2.json`, `models/isolation_forest_extended.joblib`, `models/model_metadata_extended.json` | Aday artefaktlar ve metadata'ları (sürüm, şema, eşikler, SHA-256) | Bölüm 4.8 |
+| `reports/figures/optimization/*.png` | Dokuz Türkçe etiketli M11 grafiği | Şekil 4.3, 8.8–8.15 |
+
+M11 kararları:
+
+1. **Varsayılan model değişmez:** `Predictor()` çağrısı `core-http-v1` / `1.0.0` sürümü
+   ve 0,5384403345598547 eşiğiyle çalışmaya devam eder. `request-schema-v1`,
+   `prediction-result-v1`, M10 artefaktları ve M10 metrik dosyaları değiştirilmemiştir.
+2. **`extended-http-v1`** (`1.0.0-extended-candidate`) deneysel aday olarak korunur.
+   POST tespitini belirgin biçimde iyileştirir (iç POST duyarlılığı 0,5237, betimsel
+   resmi test 0,5643), ancak seçilen eşikte FPR bütçeyi aşar ve açık gövde zorunludur.
+   Terfi ancak insan incelemesi, gövde toplama imkânı ve daha sıkı eşik bütçesiyle
+   (örneğin doğrulamada %3 bütçesiyle iç FPR %3,19, F1 0,6052) yeniden değerlendirme
+   sonrası düşünülmelidir.
+3. **`core-http-v2`** (`2.0.0-candidate`) terfi için önerilmez: erişim logu uyumlu olsa
+   da POST sorununu çözmez ve iç/betimsel değerlendirmede temiz M11 refitine göre
+   istikrarlı bir üstünlük sağlamaz.
+4. Adaylar yalnızca `CoreHttpV2Predictor`, `ExtendedHttpPredictor` veya
+   `select_predictor(profile=...)` ile açıkça yüklenir; varsayılan `Predictor` sessizce
+   değiştirilmemiştir. `behavioral-v1` sentetik modeli bu kararların dışındadır ve kendi
+   ayrı metrikleriyle değerlendirilmeye devam eder.
 
 ## Kaynaklar
 
