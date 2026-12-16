@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-**Son güncelleme:** 2026-12-16 (M11 devam ediyor — M11.1 tamamlandı)
+**Son güncelleme:** 2026-12-16 (M11 devam ediyor — M11.1–M11.2 tamamlandı)
 **Önceki tamamlanan:** M10 — nihai doğrulama, PR #1 ve teslim özeti
 **Aktif dal:** `feature/ml-pipeline`
 **Depo:** https://github.com/Eng-Khairalah/web-log-anomaly-detection (private)
@@ -222,10 +222,24 @@ katmanı sunmak.
   sonrası betimsel kıyaslama.
 - Doğrulama: yeni modül/script ruff check + format temiz; protokol JSON üretildi.
 
-### M11.2 — Kök neden analizi (sıradaki)
-- Planlanan: geliştirme verisi üzerinde FN/FP kalıpları, skor dağılımları, metot bazlı davranış,
-  gövde/URL ayrımı, özellik varyansı/redundansı, kopyalar ve eşik duyarlılığı;
-  `reports/optimization/root_cause_analysis.md`.
+### M11.2 — Kök neden analizi (tamamlandı)
+- `scripts/m11_root_cause_analysis.py` yalnızca M10 doğrulama bölümlerini (9.009 normal +
+  10.095 anomali) skorladı; resmi test incelenmedi.
+- Çıktılar: `reports/optimization/root_cause_analysis_data.json` ve
+  `reports/optimization/root_cause_analysis.md` (7 kök neden, kanıt türü etiketli, 9 bölüm).
+- Ölçülen bulgular: doğrulamada kesinlik 0.9239, duyarlılık 0.2744, F1 0.4231, FPR 0.0253;
+  yanlış negatiflerin %52,2'si POST, %45,6'sı GET, %2,2'si PUT; POST 0/3.826, PUT 0/159 tespit;
+  doğrulamadaki POST anomalilerinin %100'ü eğitimde görülen 8 URL'yi kullanıyor; gövde
+  istatistikleri (POST anomali özel karakter oranı 0.0163 vs normal 0.0001; `%` ortalaması
+  5,04 vs 1,19) gövde temsilinin önemini gösteriyor; M10 eğitim normalinin %71,4'ü parmak izi
+  tekrarı; v1'de 13 yüksek korelasyonlu özellik çifti.
+- Doğrulama: script ruff check + format temiz; JSON/markdown üretildi.
+
+### M11.3 — Yeni özellik profilleri ve aday artefaktlar (sıradaki)
+- Planlanan: `core-http-v2` (erişim-logu uyumlu genişletilmiş URL yapısal özellikleri) ve
+  `extended-http-v1` (yalnızca açıkça sağlanan gövde ile çalışan URL + gövde yapısal
+  özellikleri); eski profiller/artefaktlar değiştirilmeden korunur; gövde eksikliğinde
+  `extended-http-v1` açıkça hata verir.
 
 ## Bekleyen Kilometre Taşları (Kişi 1 kapsamı dışı)
 
