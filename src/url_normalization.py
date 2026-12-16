@@ -43,7 +43,7 @@ def normalize_request_target(target: str) -> tuple[str, str, str]:
         parts = urlsplit(stripped)
         path = parts.path or "/"
         query = parts.query
-    elif stripped.startswith("http://") or stripped.startswith("https://"):
+    elif stripped.lower().startswith(("http://", "https://")):
         parts = urlsplit(stripped)
         path = parts.path or "/"
         query = parts.query

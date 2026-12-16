@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-**Son güncelleme:** 2026-12-16 (M2 tamamlandı, M3 başlıyor)
+**Son güncelleme:** 2026-12-16 (M3 tamamlandı, M4 başlıyor)
 **Aktif dal:** `feature/ml-pipeline`
 **Depo:** https://github.com/Eng-Khairalah/web-log-anomaly-detection (private)
 
@@ -13,7 +13,7 @@ katmanı sunmak.
 
 ## Güncel Kilometre Taşı
 
-**M3 — Özellik çıkarma ve ön işleme hattı** (başlangıç)
+**M4 — Isolation Forest eğitimi, hiperparametre araması, eşik kalibrasyonu** (başlangıç)
 
 ## Tamamlanan Kilometre Taşları
 
@@ -44,10 +44,18 @@ katmanı sunmak.
     doğrulama-normal 9.009, doğrulama-anormal 10.095, test-normal 36.000, test-anormal 14.970;
     eğitim ↔ doğrulama-normal parmak izi kesişimi 0.
   - `docs/DATASET.md` (Türkçe) ve `tests/test_dataset_loader.py` (12 test) eklendi; testler geçti.
+- [x] **M3 — Özellik çıkarma ve ön işleme hattı**
+  - `src/feature_extractor.py`: `core-http-v1` (method + 14 sayısal URL özelliği) ve
+    `behavioral-v1` (+ `status_code`, `request_rate`, `failed_request_ratio`) profilleri;
+    `request-schema-v1` doğrulaması (`InvalidRequestError`, Türkçe mesajlar, kayıt indeksi);
+    eğitim (DataFrame) ve çıkarım (sözlük listesi) için ortak `extract_feature_frame` yolu.
+  - `src/preprocessor.py`: `OneHotEncoder(handle_unknown="ignore")` + `SimpleImputer(median)`
+    içeren `ColumnTransformer`; üretimde ölçekleme yok, `scale_numeric=True` yalnızca
+    doğrulama deneyi için.
+  - `tests/test_feature_extractor.py` ve `tests/test_preprocessor.py` (toplam 37 test) geçti.
 
 ## Bekleyen Kilometre Taşları
 
-- [ ] M3 — Özellik çıkarma ve ön işleme hattı
 - [ ] M4 — Isolation Forest eğitimi, hiperparametre araması, eşik kalibrasyonu
 - [ ] M5 — Model kaydı ve tahmin API'si
 - [ ] M6 — Nihai değerlendirme, senaryo değerlendirmesi, grafikler
@@ -59,6 +67,7 @@ katmanı sunmak.
 ## Son Doğrulanan Testler
 
 - M2: `python -m pytest tests/test_dataset_loader.py -q` → 12 passed.
+- M3: `python -m pytest tests/test_feature_extractor.py tests/test_preprocessor.py -q` → 37 passed.
 - M0 doğrulaması: `.venv` içinde kütüphane importları ve scikit-learn 1.10 Isolation Forest skor
   semantiği (`-score_samples`, `offset_`, `contamination` etkisizliği) çalıştırılarak doğrulandı.
 
@@ -77,9 +86,8 @@ katmanı sunmak.
 
 ## Sonraki Somut Uygulama Adımları
 
-1. `src/feature_extractor.py` (`core-http-v1`, `behavioral-v1`) ve `src/preprocessor.py`.
-2. `src/train_model.py` ile hiperparametre araması + eşik kalibrasyonu + artefakt kaydı.
-3. `src/predictor.py`, `src/behavioral_data.py`, `src/evaluate.py`, testler, grafikler, rapor.
+1. `src/train_model.py` ile hiperparametre araması + eşik kalibrasyonu + artefakt kaydı.
+2. `src/predictor.py`, `src/behavioral_data.py`, `src/evaluate.py`, testler, grafikler, rapor.
 
 ## Önemli Mimari Kararlar
 
