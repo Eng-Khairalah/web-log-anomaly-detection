@@ -35,20 +35,26 @@ from sklearn.pipeline import Pipeline
 from src.feature_extractor import (
     BEHAVIORAL_PROFILE,
     CORE_PROFILE,
-    FEATURE_SCHEMA_VERSION,
+    CORE_V2_PROFILE,
+    EXTENDED_PROFILE,
     InvalidRequestError,
     extract_feature_frame,
     feature_columns_for_profile,
+    feature_schema_version_for_profile,
     numeric_features_for_profile,
     validate_request_record,
 )
 
 __all__ = [
     "BehavioralPredictor",
+    "CoreHttpV2Predictor",
     "DEFAULT_MODEL_DIR",
+    "ExtendedHttpPredictor",
     "InvalidRequestError",
     "ModelArtifactError",
+    "PREDICTOR_CLASSES",
     "Predictor",
+    "select_predictor",
 ]
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -154,10 +160,11 @@ class _BasePredictor:
             raise self._error(
                 f"artefakt profili {profile!r}; bu sınıf {self.EXPECTED_PROFILE!r} bekler."
             )
-        if bundle["feature_schema_version"] != FEATURE_SCHEMA_VERSION:
+        expected_schema_version = feature_schema_version_for_profile(self.EXPECTED_PROFILE)
+        if bundle["feature_schema_version"] != expected_schema_version:
             raise self._error(
                 "artefakt özellik şeması sürümü kod ile uyumsuz: "
-                f"{bundle['feature_schema_version']!r} != {FEATURE_SCHEMA_VERSION!r}."
+                f"{bundle['feature_schema_version']!r} != {expected_schema_version!r}."
             )
         if bundle["threshold_direction"] != "greater_than":
             raise self._error("desteklenmeyen eşik yönü; 'greater_than' bekleniyordu.")
@@ -213,11 +220,49 @@ class _BasePredictor:
         if not isinstance(bundle["model_version"], str) or not bundle["model_version"].strip():
             raise self._error("artefakt model sürümü geçersiz.")
 
+        method_thresholds = self._validate_method_thresholds(
+            bundle.get("method_thresholds"), metadata.get("method_thresholds")
+        )
+
         self._pipeline: Pipeline = pipeline
         self._threshold = float(bundle["threshold"])
+        self._method_thresholds: dict[str, float] = method_thresholds
         self._model_version = str(bundle["model_version"])
         self._profile = str(bundle["profile"])
         self._metadata = metadata
+
+    def _validate_method_thresholds(
+        self, bundle_value: Any, metadata_value: Any
+    ) -> dict[str, float]:
+        """Validate optional per-method thresholds and cross-check metadata."""
+        if bundle_value is None and metadata_value is None:
+            return {}
+        if not isinstance(bundle_value, Mapping):
+            raise self._error("artefakttaki 'method_thresholds' bir nesne (mapping) olmalıdır.")
+        if not isinstance(metadata_value, Mapping):
+            raise self._error(
+                "metadata içindeki 'method_thresholds' bir nesne (mapping) olmalıdır."
+            )
+        if set(bundle_value) != set(metadata_value):
+            raise self._error("metadata metot eşikleri artefakt ile uyuşmuyor.")
+        normalized: dict[str, float] = {}
+        for raw_method, raw_threshold in bundle_value.items():
+            if not isinstance(raw_method, str) or not raw_method.strip():
+                raise self._error("metot eşiği anahtarı boş olmayan bir metin olmalıdır.")
+            method_key = raw_method.strip().upper()
+            if method_key in normalized:
+                raise self._error("artefaktta yinelenen metot eşiği anahtarı var.")
+            if not _is_finite_number(raw_threshold) or isinstance(raw_threshold, bool):
+                raise self._error("artefakttaki metot eşiği sonlu bir sayı değil.")
+            meta_threshold = metadata_value.get(raw_method)
+            if meta_threshold is None:
+                meta_threshold = metadata_value.get(method_key)
+            if not _is_finite_number(meta_threshold) or not math.isclose(
+                float(meta_threshold), float(raw_threshold), rel_tol=0.0, abs_tol=1e-12
+            ):
+                raise self._error("metadata metot eşiği artefakt ile uyuşmuyor.")
+            normalized[method_key] = float(raw_threshold)
+        return normalized
 
     # ---------------------------------------------------------------- properties
     @property
@@ -233,21 +278,31 @@ class _BasePredictor:
         return self._threshold
 
     @property
+    def method_thresholds(self) -> dict[str, float]:
+        """Return a copy of the optional per-method threshold overrides."""
+        return dict(self._method_thresholds)
+
+    @property
     def metadata(self) -> dict[str, Any]:
         """Return a deep copy of the validated metadata JSON."""
         return copy.deepcopy(self._metadata)
+
+    def _threshold_for_method(self, method: Any) -> float:
+        key = str(method).strip().upper()
+        return float(self._method_thresholds.get(key, self._threshold))
 
     # ---------------------------------------------------------------- prediction
     def _score_features(self, features: pd.DataFrame) -> list[dict[str, Any]]:
         if features.empty:
             return []
         scores = -np.asarray(self._pipeline.score_samples(features), dtype=np.float64)
-        threshold = float(self._threshold)
+        methods = features["method"].astype(str).tolist()
         results: list[dict[str, Any]] = []
-        for raw_score in scores:
+        for raw_score, method in zip(scores, methods, strict=True):
             score = float(raw_score)
             if not math.isfinite(score):
                 raise self._error("model sonlu olmayan bir anomali skoru üretti.")
+            threshold = self._threshold_for_method(method)
             is_anomaly = bool(score > threshold)
             results.append(
                 {
@@ -301,3 +356,49 @@ class BehavioralPredictor(_BasePredictor):
     DEFAULT_MODEL_VERSION = "1.0.0-behavioral"
     ARTIFACT_FILENAME = "isolation_forest_behavioral.joblib"
     METADATA_FILENAME = "model_metadata_behavioral.json"
+
+
+class CoreHttpV2Predictor(_BasePredictor):
+    """M11 access-log-compatible candidate predictor (profile ``core-http-v2``)."""
+
+    EXPECTED_PROFILE = CORE_V2_PROFILE
+    DEFAULT_MODEL_VERSION = "2.0.0-candidate"
+    ARTIFACT_FILENAME = "isolation_forest_core_v2.joblib"
+    METADATA_FILENAME = "model_metadata_core_v2.json"
+
+
+class ExtendedHttpPredictor(_BasePredictor):
+    """M11 body-aware candidate predictor (profile ``extended-http-v1``).
+
+    Requires an explicitly supplied ``body`` string (empty string allowed) on
+    every request; missing or null bodies are rejected.
+    """
+
+    EXPECTED_PROFILE = EXTENDED_PROFILE
+    DEFAULT_MODEL_VERSION = "1.0.0-extended-candidate"
+    ARTIFACT_FILENAME = "isolation_forest_extended.joblib"
+    METADATA_FILENAME = "model_metadata_extended.json"
+
+
+PREDICTOR_CLASSES: dict[str, type[_BasePredictor]] = {
+    CORE_PROFILE: Predictor,
+    BEHAVIORAL_PROFILE: BehavioralPredictor,
+    CORE_V2_PROFILE: CoreHttpV2Predictor,
+    EXTENDED_PROFILE: ExtendedHttpPredictor,
+}
+
+
+def select_predictor(
+    profile: str = CORE_PROFILE,
+    model_dir: str | Path | None = None,
+) -> _BasePredictor:
+    """Explicitly select a predictor by profile name.
+
+    The default remains ``core-http-v1`` (``Predictor``); M11 candidates are
+    never selected implicitly.
+    """
+    predictor_class = PREDICTOR_CLASSES.get(profile)
+    if predictor_class is None:
+        supported = ", ".join(PREDICTOR_CLASSES)
+        raise ValueError(f"Desteklenmeyen tahminci profili: {profile!r}. Desteklenen: {supported}.")
+    return predictor_class(model_dir=model_dir)

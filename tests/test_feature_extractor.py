@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from urllib.parse import unquote, unquote_plus
 
 import pandas as pd
 import pytest
@@ -14,11 +15,22 @@ from src.feature_extractor import (
     CORE_FEATURE_COLUMNS,
     CORE_NUMERIC_FEATURES,
     CORE_PROFILE,
+    CORE_V2_EXTRA_FEATURES,
+    CORE_V2_FEATURE_COLUMNS,
+    CORE_V2_NUMERIC_FEATURES,
+    CORE_V2_PROFILE,
+    EXTENDED_BODY_FEATURES,
+    EXTENDED_FEATURE_COLUMNS,
+    EXTENDED_NUMERIC_FEATURES,
+    EXTENDED_PROFILE,
+    EXTENDED_URL_FEATURES,
     FEATURE_SCHEMA_VERSION,
+    M11_FEATURE_SCHEMA_VERSION,
     SPECIAL_CHARACTERS,
     InvalidRequestError,
     extract_feature_frame,
     feature_columns_for_profile,
+    feature_schema_version_for_profile,
     numeric_features_for_profile,
     validate_request_record,
 )
@@ -274,3 +286,150 @@ def test_extract_feature_frame_handles_empty_request_iterable() -> None:
     frame = extract_feature_frame([])
     assert frame.empty
     assert list(frame.columns) == list(CORE_FEATURE_COLUMNS)
+
+
+def test_m11_profile_schemas_are_versioned_and_ordered() -> None:
+    assert M11_FEATURE_SCHEMA_VERSION == "1.1"
+    assert feature_schema_version_for_profile(CORE_PROFILE) == FEATURE_SCHEMA_VERSION
+    assert feature_schema_version_for_profile(BEHAVIORAL_PROFILE) == FEATURE_SCHEMA_VERSION
+    assert feature_schema_version_for_profile(CORE_V2_PROFILE) == M11_FEATURE_SCHEMA_VERSION
+    assert feature_schema_version_for_profile(EXTENDED_PROFILE) == M11_FEATURE_SCHEMA_VERSION
+    assert CORE_V2_NUMERIC_FEATURES == (*CORE_NUMERIC_FEATURES, *CORE_V2_EXTRA_FEATURES)
+    assert CORE_V2_FEATURE_COLUMNS == ("method", *CORE_V2_NUMERIC_FEATURES)
+    assert len(CORE_V2_NUMERIC_FEATURES) == 17
+    assert EXTENDED_NUMERIC_FEATURES == (
+        *CORE_NUMERIC_FEATURES,
+        *EXTENDED_URL_FEATURES,
+        *EXTENDED_BODY_FEATURES,
+    )
+    assert EXTENDED_FEATURE_COLUMNS == ("method", *EXTENDED_NUMERIC_FEATURES)
+    assert len(EXTENDED_NUMERIC_FEATURES) == 23
+    assert feature_columns_for_profile(CORE_V2_PROFILE) == CORE_V2_FEATURE_COLUMNS
+    assert feature_columns_for_profile(EXTENDED_PROFILE) == EXTENDED_FEATURE_COLUMNS
+
+
+def test_core_v2_profile_adds_structural_url_features_without_body() -> None:
+    response = extract_feature_frame(
+        [
+            {
+                "method": "POST",
+                "url": "/tienda1/buscar?q=%27%3Btest&x=1",
+                "body": "q=%27%3B+DROP+TABLE+usuarios%3B--",
+            }
+        ],
+        profile=CORE_V2_PROFILE,
+    )
+    row = response.iloc[0]
+    assert list(response.columns) == list(CORE_V2_FEATURE_COLUMNS)
+    assert row["method"] == "POST"
+    assert row["query_encoded_ratio"] == pytest.approx(2 / len("q=%27%3Btest&x=1"))
+    # Decoded query: q=';test&x=1 -> two special characters.
+    decoded_query = "q=';test&x=1"
+    assert row["query_special_char_ratio"] == pytest.approx(2 / len(decoded_query))
+    assert row["url_letter_ratio"] == pytest.approx(
+        sum(1 for char in "/tienda1/buscar?q=';test&x=1" if char.isalpha())
+        / len("/tienda1/buscar?q=';test&x=1")
+    )
+    assert "body_length" not in response.columns
+    # Body is irrelevant for the access-log-compatible profile.
+    without_body = extract_feature_frame(
+        [{"method": "POST", "url": "/tienda1/buscar?q=%27%3Btest&x=1"}],
+        profile=CORE_V2_PROFILE,
+    )
+    pd.testing.assert_frame_equal(response, without_body)
+
+
+def test_extended_profile_extracts_structural_url_and_body_features() -> None:
+    request = {
+        "method": "POST",
+        "url": "/tienda1/buscar?q=%27%3Btest&x=1",
+        "body": "nombre=%27%3B+DROP+TABLE+usuarios%3B--",
+    }
+    frame = extract_feature_frame([request], profile=EXTENDED_PROFILE)
+    row = frame.iloc[0]
+    assert list(frame.columns) == list(EXTENDED_FEATURE_COLUMNS)
+    assert row["query_encoded_ratio"] == pytest.approx(2 / len("q=%27%3Btest&x=1"))
+    decoded_query = "q=';test&x=1"
+    assert row["query_entropy"] == pytest.approx(
+        -sum(
+            (decoded_query.count(char) / len(decoded_query))
+            * math.log2(decoded_query.count(char) / len(decoded_query))
+            for char in set(decoded_query)
+        )
+    )
+    assert row["query_param_value_length_mean"] == pytest.approx((len("';test") + len("1")) / 2)
+    assert row["body_length"] == len(request["body"])
+    assert row["body_encoded_ratio"] == pytest.approx(3 / len(request["body"]))
+    decoded_body = unquote(request["body"])
+    assert row["body_special_char_ratio"] == pytest.approx(
+        sum(1 for char in decoded_body if char in SPECIAL_CHARACTERS) / len(decoded_body)
+    )
+    form_decoded_body = unquote_plus(request["body"])
+    non_alnum_non_ws = sum(
+        1 for char in form_decoded_body if (not char.isalnum()) and (not char.isspace())
+    )
+    assert row["body_non_alnum_ratio_ns"] == pytest.approx(
+        non_alnum_non_ws / len(form_decoded_body)
+    )
+
+
+def test_extended_profile_requires_explicit_body_and_accepts_empty_string() -> None:
+    with pytest.raises(InvalidRequestError, match="body"):
+        extract_feature_frame([{"method": "GET", "url": "/a"}], profile=EXTENDED_PROFILE)
+    with pytest.raises(InvalidRequestError, match="body"):
+        extract_feature_frame(
+            [{"method": "GET", "url": "/a", "body": None}], profile=EXTENDED_PROFILE
+        )
+    empty_body = extract_feature_frame(
+        [{"method": "GET", "url": "/a", "body": ""}], profile=EXTENDED_PROFILE
+    )
+    assert empty_body.iloc[0]["body_length"] == 0
+    assert empty_body.iloc[0]["body_encoded_ratio"] == 0.0
+    assert empty_body.iloc[0]["body_special_char_ratio"] == 0.0
+    assert empty_body.iloc[0]["body_non_alnum_ratio_ns"] == 0.0
+
+    with pytest.raises(InvalidRequestError, match="body"):
+        extract_feature_frame(
+            pd.DataFrame([{"method": "GET", "url": "/a"}]), profile=EXTENDED_PROFILE
+        )
+    with pytest.raises(InvalidRequestError, match="body"):
+        extract_feature_frame(
+            pd.DataFrame([{"method": "GET", "url": "/a", "body": None}]),
+            profile=EXTENDED_PROFILE,
+        )
+    with pytest.raises(InvalidRequestError, match="body"):
+        extract_feature_frame(
+            pd.DataFrame([{"method": "GET", "url": "/a", "body": float("nan")}]),
+            profile=EXTENDED_PROFILE,
+        )
+
+
+def test_m11_dataframe_and_request_paths_are_identical() -> None:
+    requests = [
+        {"method": "GET", "url": "/tienda1/index.jsp?x=%27%20OR%201%3D1", "body": ""},
+        {
+            "method": "POST",
+            "url": "/tienda1/publico/anadir.jsp?id=3",
+            "body": "nombre=%27%3B+DROP+TABLE+usuarios%3B--",
+        },
+        {"method": "PUT", "url": "/tienda1/api/items/7", "body": ""},
+    ]
+    for profile in (CORE_V2_PROFILE, EXTENDED_PROFILE):
+        from_frame = extract_feature_frame(pd.DataFrame(requests), profile=profile)
+        from_requests = extract_feature_frame(requests, profile=profile)
+        pd.testing.assert_frame_equal(from_frame, from_requests)
+
+
+def test_m11_non_alphanumeric_ratio_ignores_whitespace_and_plus() -> None:
+    frame = extract_feature_frame(
+        [
+            {
+                "method": "POST",
+                "url": "/submit",
+                "body": "a+b=c%20d&e=f",
+            }
+        ],
+        profile=EXTENDED_PROFILE,
+    )
+    # unquote_plus body: "a b=c d&e=f" -> non-alphanumeric non-whitespace: '=', '&', '='
+    assert frame.iloc[0]["body_non_alnum_ratio_ns"] == pytest.approx(3 / len("a b=c d&e=f"))
