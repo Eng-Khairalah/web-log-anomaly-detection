@@ -1,0 +1,138 @@
+{
+  "seed": 42,
+  "strategy": {
+    "normal_train_group_fraction_for_validation": 0.2,
+    "anomalous_test_fraction_for_validation": 0.4,
+    "train_validation_normal_split": "Group split by request fingerprint via SHA-256 hash bucket; a fingerprint appears in exactly one of train or validation_normal.",
+    "anomalous_split": "Deterministic SHA-256 hash bucket of record_id + fingerprint; the validation fraction calibrates thresholds and selects hyperparameters, the rest is held out for final evaluation.",
+    "test_normal": "Entire official normalTrafficTest.txt held out untouched.",
+    "held_out_test_never_used_for_selection": true
+  },
+  "counts": {
+    "train": 26991,
+    "validation_normal": 9009,
+    "validation_anomalous": 10095,
+    "validation": 19104,
+    "test_normal": 36000,
+    "test_anomalous": 14970,
+    "test": 50970
+  },
+  "splits": {
+    "train": {
+      "records": 26991,
+      "normal_records": 26991,
+      "anomalous_records": 0,
+      "unique_fingerprints": 7714,
+      "method_distribution": {
+        "GET": 20527,
+        "POST": 6464
+      }
+    },
+    "validation_normal": {
+      "records": 9009,
+      "normal_records": 9009,
+      "anomalous_records": 0,
+      "unique_fingerprints": 1930,
+      "method_distribution": {
+        "GET": 7473,
+        "POST": 1536
+      }
+    },
+    "validation_anomalous": {
+      "records": 10095,
+      "normal_records": 0,
+      "anomalous_records": 10095,
+      "unique_fingerprints": 7099,
+      "method_distribution": {
+        "GET": 6110,
+        "POST": 3826,
+        "PUT": 159
+      }
+    },
+    "validation": {
+      "records": 19104,
+      "normal_records": 9009,
+      "anomalous_records": 10095,
+      "unique_fingerprints": 9029,
+      "method_distribution": {
+        "GET": 13583,
+        "POST": 5362,
+        "PUT": 159
+      }
+    },
+    "test_normal": {
+      "records": 36000,
+      "normal_records": 36000,
+      "anomalous_records": 0,
+      "unique_fingerprints": 9622,
+      "method_distribution": {
+        "GET": 28000,
+        "POST": 8000
+      }
+    },
+    "test_anomalous": {
+      "records": 14970,
+      "normal_records": 0,
+      "anomalous_records": 14970,
+      "unique_fingerprints": 10041,
+      "method_distribution": {
+        "GET": 8978,
+        "POST": 5754,
+        "PUT": 238
+      }
+    },
+    "test": {
+      "records": 50970,
+      "normal_records": 36000,
+      "anomalous_records": 14970,
+      "unique_fingerprints": 19663,
+      "method_distribution": {
+        "GET": 36978,
+        "POST": 13754,
+        "PUT": 238
+      }
+    }
+  },
+  "duplicate_checks": {
+    "train_vs_validation_normal": {
+      "unique_fingerprints": 0,
+      "left_records": 0,
+      "right_records": 0
+    },
+    "train_vs_test_normal": {
+      "unique_fingerprints": 501,
+      "left_records": 19562,
+      "right_records": 19560
+    },
+    "validation_normal_vs_test_normal": {
+      "unique_fingerprints": 125,
+      "left_records": 7132,
+      "right_records": 7144
+    },
+    "train_vs_validation_anomalous": {
+      "unique_fingerprints": 0,
+      "left_records": 0,
+      "right_records": 0
+    },
+    "train_vs_test_anomalous": {
+      "unique_fingerprints": 0,
+      "left_records": 0,
+      "right_records": 0
+    },
+    "validation_anomalous_vs_test_anomalous": {
+      "unique_fingerprints": 1187,
+      "left_records": 4061,
+      "right_records": 5648
+    }
+  },
+  "duplicate_handling": {
+    "removed_records": 0,
+    "policy": "No record is removed. Train/validation-normal are fingerprint-disjoint by construction. Overlaps between train and the official normal test set are reported here and retained in the held-out test to preserve the official partition; evaluate.py additionally reports a sensitivity analysis that excludes train-overlapping test-normal records. Anomalous records are never discarded."
+  },
+  "reproducibility": {
+    "deterministic": true,
+    "hash_function": "sha256",
+    "seed": 42,
+    "depends_on_row_order": false
+  }
+}

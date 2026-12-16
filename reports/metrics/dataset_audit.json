@@ -1,0 +1,186 @@
+{
+  "dataset": "HTTP Dataset CSIC 2010",
+  "total_records": 97065,
+  "normal_records": 72000,
+  "anomalous_records": 25065,
+  "anomalous_ratio": 0.258229,
+  "partition_statistics": {
+    "anomalous_test": {
+      "records": 25065,
+      "normal_records": 0,
+      "anomalous_records": 25065,
+      "method_distribution": {
+        "GET": 15088,
+        "POST": 9580,
+        "PUT": 397
+      },
+      "unique_fingerprints": 15953,
+      "fingerprint_duplicate_records": 9112,
+      "unique_urls": 8655
+    },
+    "normal_test": {
+      "records": 36000,
+      "normal_records": 36000,
+      "anomalous_records": 0,
+      "method_distribution": {
+        "GET": 28000,
+        "POST": 8000
+      },
+      "unique_fingerprints": 9622,
+      "fingerprint_duplicate_records": 26378,
+      "unique_urls": 4829
+    },
+    "normal_training": {
+      "records": 36000,
+      "normal_records": 36000,
+      "anomalous_records": 0,
+      "method_distribution": {
+        "GET": 28000,
+        "POST": 8000
+      },
+      "unique_fingerprints": 9644,
+      "fingerprint_duplicate_records": 26356,
+      "unique_urls": 4840
+    }
+  },
+  "http_method_distribution": {
+    "GET": 71088,
+    "POST": 25580,
+    "PUT": 397
+  },
+  "http_version_distribution": {
+    "HTTP/1.1": 97065
+  },
+  "missing_values_by_field": {
+    "record_id": 0,
+    "source_file": 0,
+    "partition": 0,
+    "label": 0,
+    "method": 0,
+    "url": 0,
+    "raw_target": 0,
+    "http_version": 0,
+    "body": 0,
+    "user_agent": 0,
+    "content_type": 71088,
+    "content_length_declared": 71088,
+    "content_length_valid": 71088,
+    "header_count": 0,
+    "malformed_header_count": 0,
+    "request_bytes": 0,
+    "request_fingerprint": 0,
+    "raw_fingerprint": 0
+  },
+  "empty_value_counts": {
+    "empty_url_records": 0,
+    "empty_body_records": 71088,
+    "empty_user_agent_records": 0
+  },
+  "note_empty_body": "GET requests legitimately have an empty body; POST/PUT records carry a form-urlencoded body in CSIC 2010. Empty bodies are not missing values.",
+  "duplicates": {
+    "fingerprint_definition": "sha256(method + '\\n' + normalized_url + '\\n' + body)",
+    "unique_request_fingerprints": 34593,
+    "fingerprint_duplicate_records": 62472,
+    "unique_raw_fingerprints": 97065,
+    "raw_duplicate_records": 0,
+    "most_common_fingerprint_count": 2000,
+    "note": "Raw duplicates include headers/cookies; fingerprint duplicates share the model-visible request (method, url, body). Duplicates are retained."
+  },
+  "invalid_records": 0,
+  "malformed_header_lines": 0,
+  "content_length_mismatches": 0,
+  "header_presence_counts": {
+    "accept": 97065,
+    "accept-charset": 97065,
+    "accept-encoding": 97065,
+    "accept-language": 97065,
+    "cache-control": 97065,
+    "connection": 97065,
+    "content-length": 25977,
+    "content-type": 25977,
+    "cookie": 97065,
+    "host": 97065,
+    "pragma": 97065,
+    "user-agent": 97065
+  },
+  "per_file_parse_statistics": {
+    "normalTrafficTraining.txt": {
+      "valid_records": 36000,
+      "invalid_records": 0,
+      "malformed_header_lines": 0,
+      "content_length_mismatches": 0,
+      "invalid_examples": []
+    },
+    "normalTrafficTest.txt": {
+      "valid_records": 36000,
+      "invalid_records": 0,
+      "malformed_header_lines": 0,
+      "content_length_mismatches": 0,
+      "invalid_examples": []
+    },
+    "anomalousTrafficTest.txt": {
+      "valid_records": 25065,
+      "invalid_records": 0,
+      "malformed_header_lines": 0,
+      "content_length_mismatches": 0,
+      "invalid_examples": []
+    }
+  },
+  "cross_partition_fingerprint_overlaps": {
+    "anomalous_test_vs_normal_test": {
+      "unique_fingerprints": 0,
+      "left_records": 0,
+      "right_records": 0
+    },
+    "anomalous_test_vs_normal_training": {
+      "unique_fingerprints": 0,
+      "left_records": 0,
+      "right_records": 0
+    },
+    "normal_test_vs_normal_training": {
+      "unique_fingerprints": 626,
+      "left_records": 26704,
+      "right_records": 26694
+    }
+  },
+  "attack_categories": {
+    "available": false,
+    "note": "The official CSIC 2010 files provide only binary normal/anomalous labels via file membership. No per-record SQLi/XSS/directory-scan labels exist, so attack-category metrics are never derived from CSIC ground truth."
+  },
+  "available_fields": {
+    "from_source": [
+      "method",
+      "url (origin-form normalized from absolute-form target)",
+      "http_version",
+      "body",
+      "headers (selected: User-Agent, Content-Type, Content-Length)"
+    ],
+    "unavailable_in_source": [
+      "status_code",
+      "timestamp",
+      "client_ip",
+      "request_rate",
+      "failed_request_ratio",
+      "response_size",
+      "attack_category"
+    ]
+  },
+  "encoding": {
+    "decoded_as": "latin-1",
+    "line_endings_normalized": "CRLF/CR -> LF"
+  },
+  "raw_file_checksums": {
+    "normalTrafficTraining.txt": {
+      "size_bytes": 20640988,
+      "sha256": "d3344377d4721b03b906ca232ab44bfd81b9c1356f967ec9d348532ec420f000"
+    },
+    "normalTrafficTest.txt": {
+      "size_bytes": 20599204,
+      "sha256": "f4526669566789be7fd99f79e1bc2989ab39e74ab7ed5d667621fe23dce4ea6f"
+    },
+    "anomalousTrafficTest.txt": {
+      "size_bytes": 16090299,
+      "sha256": "ec77d784966896330869c5b596ede6a716101c14b5f139144915bb10822a03e1"
+    }
+  }
+}

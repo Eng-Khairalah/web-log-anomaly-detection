@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-**Son güncelleme:** 2026-12-16 (M1 tamamlandı, M2 başlıyor)
+**Son güncelleme:** 2026-12-16 (M2 tamamlandı, M3 başlıyor)
 **Aktif dal:** `feature/ml-pipeline`
 **Depo:** https://github.com/Eng-Khairalah/web-log-anomaly-detection (private)
 
@@ -13,7 +13,7 @@ katmanı sunmak.
 
 ## Güncel Kilometre Taşı
 
-**M2 — Veri seti temini, ayrıştırma, doğrulama ve bölümleme** (başlangıç)
+**M3 — Özellik çıkarma ve ön işleme hattı** (başlangıç)
 
 ## Tamamlanan Kilometre Taşları
 
@@ -29,11 +29,24 @@ katmanı sunmak.
     prediction-result-v1), `docs/REQUIREMENTS_TRACEABILITY.md`, `AGENTS.md`, `README.md`
     başlangıç sürümleri `main` dalına işlendi.
   - CSIC 2010 resmi arşivleri Internet Archive üzerinden indirildi, SHA-256 kaydedildi ve GitHub
-    aynasıyla (satır sonu normalizasyonu sonrası) birebir eşleştiği doğrulandı (bkz. M2).
+    aynasıyla (satır sonu normalizasyonu sonrası) birebir eşleştiği doğrulandı.
+- [x] **M2 — Veri seti temini, ayrıştırma, doğrulama ve bölümleme**
+  - `scripts/acquire_dataset.py`: resmi Wayback RAR arşivlerinden (yedek: sabit commit'li GitHub
+    aynası) indirme, SHA-256 doğrulama, `data/raw/PROVENANCE.json` üretimi. Üç dosya da resmi
+    Wayback RAR arşivlerinden CRLF biçiminde indirildi ve doğrulandı.
+  - `src/url_normalization.py` + `src/dataset_loader.py`: Latin-1 ayrıştırma, absolute-form →
+    origin-form URL normalizasyonu, başlık/gövde çıkarımı, `Content-Length` doğrulaması,
+    parmak izleri, denetim ve deterministik grup bazlı bölümleme.
+  - Gerçek veri denetimi (`reports/metrics/dataset_audit.json`): 97.065 kayıt (72.000 normal,
+    25.065 anormal; GET 71.088 / POST 25.580 / PUT 397), 0 geçersiz kayıt, 0 `Content-Length`
+    uyuşmazlığı, 34.593 benzersiz model parmak izi, ham kopya 0.
+  - Bölümleme (`reports/metrics/split_statistics.json`, seed 42): eğitim 26.991,
+    doğrulama-normal 9.009, doğrulama-anormal 10.095, test-normal 36.000, test-anormal 14.970;
+    eğitim ↔ doğrulama-normal parmak izi kesişimi 0.
+  - `docs/DATASET.md` (Türkçe) ve `tests/test_dataset_loader.py` (12 test) eklendi; testler geçti.
 
 ## Bekleyen Kilometre Taşları
 
-- [ ] M2 — Veri seti temini, ayrıştırma, doğrulama, temizleme, denetim, bölümleme
 - [ ] M3 — Özellik çıkarma ve ön işleme hattı
 - [ ] M4 — Isolation Forest eğitimi, hiperparametre araması, eşik kalibrasyonu
 - [ ] M5 — Model kaydı ve tahmin API'si
@@ -45,13 +58,13 @@ katmanı sunmak.
 
 ## Son Doğrulanan Testler
 
-- Henüz test paketi yok (M7'de eklenecek). M0 doğrulaması: `.venv` içinde kütüphane importları ve
-  scikit-learn 1.10 Isolation Forest skor semantiği (`-score_samples`, `offset_`, `contamination`
-  etkisizliği) çalıştırılarak doğrulandı.
+- M2: `python -m pytest tests/test_dataset_loader.py -q` → 12 passed.
+- M0 doğrulaması: `.venv` içinde kütüphane importları ve scikit-learn 1.10 Isolation Forest skor
+  semantiği (`-score_samples`, `offset_`, `contamination` etkisizliği) çalıştırılarak doğrulandı.
 
 ## Son Doğrulanan Commit
 
-- `main`: M1 başlangıç commit'i (bkz. `git log -1 main`).
+- `main`: M1 başlangıç commit'i `60a3c73`; `feature/ml-pipeline`: M2 commit'i (bkz. `git log -1`).
 
 ## Depo URL
 
@@ -64,13 +77,9 @@ katmanı sunmak.
 
 ## Sonraki Somut Uygulama Adımları
 
-1. `scripts/acquire_dataset.py` yaz; veriyi `data/raw/` altına indir, SHA-256 doğrula, köken kaydı
-   (`data/raw/PROVENANCE.json`) üret.
-2. `src/dataset_loader.py` geliştir (ayrıştırma, doğrulama, temizleme, fingerprint, audit,
-   deterministik bölümleme).
-3. `src/feature_extractor.py` (`core-http-v1`, `behavioral-v1`) ve `src/preprocessor.py`.
-4. `src/train_model.py` ile hiperparametre araması + eşik kalibrasyonu + artefakt kaydı.
-5. `src/predictor.py`, `src/behavioral_data.py`, `src/evaluate.py`, testler, grafikler, rapor.
+1. `src/feature_extractor.py` (`core-http-v1`, `behavioral-v1`) ve `src/preprocessor.py`.
+2. `src/train_model.py` ile hiperparametre araması + eşik kalibrasyonu + artefakt kaydı.
+3. `src/predictor.py`, `src/behavioral_data.py`, `src/evaluate.py`, testler, grafikler, rapor.
 
 ## Önemli Mimari Kararlar
 
