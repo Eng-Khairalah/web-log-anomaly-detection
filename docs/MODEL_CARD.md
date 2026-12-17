@@ -3,11 +3,15 @@
 **Proje:** Uygulama Katmanı Log Analizi ve Isolation Forest ile Anomali Tespiti
 **Ders:** Yazılım Güvenliği — Dönem Projesi
 **Sorumlu:** Kişi 1 (Veri ve Makine Öğrenmesi)
-**Son güncelleme:** 2026-12-16 (M8 — gerçek eğitim ve değerlendirme sonuçlarıyla)
-**İlgili belgeler:** `docs/INTEGRATION_CONTRACT.md`, `docs/DATASET.md`, `reports/person1_report.md`
+**Son güncelleme:** 2026-12-16 (M11 — deneysel aday profilleri ve aday artefaktlar eklendi; varsayılan model değişmedi)
+**İlgili belgeler:** `docs/INTEGRATION_CONTRACT.md`, `docs/DATASET.md`, `reports/person1_report.md`,
+`reports/optimization/M11_OPTIMIZATION_REPORT.md`
 
-Bu model kartı iki ayrı modeli belgeler. **Bu iki modelin veri kaynağı, eğitim amacı ve metrikleri
-birbirinden bağımsızdır; sonuçları asla tek bir performans skorunda birleştirilmez.**
+Bu model kartı iki varsayılan/tamamlayıcı modeli ve M11 deneysel adaylarını belgeler.
+**Farklı veri kaynaklarına veya protokollere ait metrikler asla tek bir performans skorunda
+birleştirilmez.** `core-http-v1`, `core-http-v2` ve `extended-http-v1` gerçek CSIC 2010 verisiyle
+ilgilidir; `behavioral-v1` yalnızca sentetik yerel simülasyona aittir. `core-http-v2` ve
+`extended-http-v1` deneysel adaylardır; varsayılan `Predictor` değişmemiştir (bkz. §3).
 
 | | Birincil model (çekirdek) | Tamamlayıcı model (davranışsal) |
 |---|---|---|
@@ -207,10 +211,170 @@ FPR 0,0620, özgüllük 0,9380, dengeli doğruluk 0,8690, ROC-AUC 0,9549, PR-AUC
 
 ---
 
-## 3. Ortak Güvenlik, Gizlilik ve Kullanım Notları
+## 3. M11 Deneysel Adayları — `core-http-v2` ve `extended-http-v1`
+
+> **Durum:** Deneysel aday (`candidate_status`). Varsayılan model **değildir**; `Predictor()`
+> hâlâ `core-http-v1` / `1.0.0` modelini yükler. Adaylar yalnızca açık
+> `select_predictor(profile=...)`, `CoreHttpV2Predictor()` veya `ExtendedHttpPredictor()` ile
+> kullanılır. Aşağıdaki tüm sayılar **gerçek CSIC 2010** geliştirme verisinden türetilen
+> `m11-dev-grouped-v1` protokolüne (seed 42) aittir ve M10 varsayılan sonuçlarıyla
+> karıştırılmaz; tam kanıt `reports/optimization/M11_OPTIMIZATION_REPORT.md` içindedir.
+
+| | Aday `core-http-v2` | Aday `extended-http-v1` |
+|---|---|---|
+| Artefakt | `models/isolation_forest_core_v2.joblib` | `models/isolation_forest_extended.joblib` |
+| Metadata | `models/model_metadata_core_v2.json` | `models/model_metadata_extended.json` |
+| Model sürümü | `2.0.0-candidate` | `1.0.0-extended-candidate` |
+| Özellik şeması | `1.1` (18 sütun: `method` + 17 sayısal) | `1.1` (24 sütun: `method` + 23 sayısal) |
+| Erişim logu uyumu | Evet (gövde kullanılmaz) | Hayır — açıkça `body` gerekir |
+| Tahmin sınıfı | `CoreHttpV2Predictor` | `ExtendedHttpPredictor` |
+| Eşik düzeni | `method_aware` (GET/POST/global) | `method_aware` (GET/POST/global) |
+| Karar | Terfi için önerilmez | Deneysel aday olarak korunur |
+
+### 3.1 Amaç, kapsam ve yeni özellikler
+
+- **`core-http-v2`:** `core-http-v1`'e 3 URL özelliği ekler (`query_encoded_ratio`,
+  `query_special_char_ratio`, `url_letter_ratio`). Standart erişim loglarıyla uyumludur; gövde
+  görmediği için POST sorununu çözmez.
+- **`extended-http-v1`:** `core-http-v2`'ye 2 sorgu (`query_entropy`,
+  `query_param_value_length_mean`) ve 4 gövde özelliği (`body_encoded_ratio`,
+  `body_special_char_ratio`, `body_non_alnum_ratio_ns`, `body_length`) ekler. Gövde özellikleri
+  yalnızca yapısal/istatistikseldir; anahtar kelime, imza veya kural listesi kullanılmaz.
+- **`body` zorunluluğu:** `extended-http-v1` isteklerinde `body` açıkça verilmelidir; eksik veya
+  `null` gövde `InvalidRequestError` ile reddedilir, boş metin `""` geçerlidir. Ham gövde model
+  çıktısına veya artefakta yazılmaz; yalnızca türetilmiş sayısal özelliklere dönüştürülür.
+- **Eski profiller korunmuştur:** `core-http-v1` ve `behavioral-v1` `1.0` şemasında, M10
+  artefaktları ve eşikleri değişmeden kalır.
+
+### 3.2 Eğitim, seçim ve eşik kalibrasyonu (yalnızca doğrulama)
+
+- **Protokol `m11-dev-grouped-v1`:** Yalnızca M10 geliştirme verisi yeniden gruplanır:
+  `train_normal` 20.036, `val_normal` 8.004, `val_anomalous` 5.168, `eval_normal` 7.960,
+  `eval_anomalous` 4.927. Kanonik grup ve tam parmak izi kesişimi tüm bölüm çiftlerinde 0'dır;
+  resmi test kayıtlarıyla kesişim 0'dır. Resmi teste yalnızca dondurma sonrası betimsel
+  kıyaslamada dokunulur.
+- **Izgara:** Her aday profil için 48 aday (toplam 144 fit); seçim doğrulama PR-AUC (eşitlikte
+  ROC-AUC) ile yapılır. `core-http-v2` seçilen aday 9: `n_estimators=100`, `max_samples=0.75`,
+  `max_features=0.3`; `extended-http-v1` seçilen aday 10: `n_estimators=100`, `max_samples=0.75`,
+  `max_features=0.4`; her ikisinde `contamination="auto"`, `bootstrap=false`, seed 42.
+- **Eşikler:** Global eşik doğrulamada F1'i FPR ≤ 0,05 kısıtı altında büyükler. Metot bazlı
+  eşik yalnızca doğrulamada en az 100 normal ve 50 anomali desteği olan `GET`/`POST` için
+  kalibre edilir ve doğrulama F1'i global eşikten kesin yüksekse seçilir; `PUT` ve bilinmeyen
+  metotlar global eşiğe düşer. Kural her zaman kesin `anomaly_score > threshold`'dur.
+
+| Profil | Global eşik | GET eşiği | POST eşiği | Seçilen şema | Doğrulama F1 (global → etkin) | Doğrulama FPR (global → etkin) |
+|---|---:|---:|---:|---|---:|---:|
+| `core-http-v2` | 0,5187536120804185 | 0,5299868401533097 | 0,4873825916308537 | `method_aware` | 0,4784 → 0,5010 | 0,0497 → 0,0374 |
+| `extended-http-v1` | 0,5074613315569155 | 0,5063294797404153 | 0,5074613315569155 | `method_aware` | 0,7135 → 0,7179 | 0,0469 → 0,0476 |
+
+- **Artefaktlar:** `models/isolation_forest_core_v2.joblib` 2.250.405 bayt, SHA-256
+  `9c9b0ce15bf4fa76fc41651f4f8f2116e39f547d9b99ddcb80ada42331454809`; metadata 15.344 bayt,
+  SHA-256 `64ec4b87214ee63ba4a3c1557f130c6c60649864a5edc3ebaf5831e997f8e309`.
+  `models/isolation_forest_extended.joblib` 2.912.438 bayt, SHA-256
+  `bf205b5b10f8e4eb0efeecfe896c85e972c620ec1c115298949f95a090e33d1f`; metadata 15.780 bayt,
+  SHA-256 `27b663999d9104af724f003c69f253e90ef464dae584650f0bc1449d1fc15397`.
+- **Eşlik (parity):** Her iki aday için 13.172 doğrulama kaydında (8.004 normal + 5.168 anomali)
+  artefakt ve metadata skor/eşik maksimum mutlak farkı 0,0, karar uyumu %100'dür.
+
+### 3.3 Doğrulama, iç değerlendirme ve betimsel resmi test sonuçları
+
+**Doğrulama (seçim için kullanılır; iyimserdir; etkin eşikler):**
+
+| Profil | Seçilen aday | Doğrulama PR-AUC | Doğrulama ROC-AUC | Doğrulama F1 | Doğrulama FPR |
+|---|---:|---:|---:|---:|---:|
+| `core-http-v1` (M11 refit) | 11 | 0,7563 | 0,8236 | 0,4892 | 0,0500 |
+| `core-http-v2` | 9 | 0,7687 | 0,8211 | 0,5010 | 0,0374 |
+| `extended-http-v1` | 10 | 0,8404 | 0,8865 | 0,7179 | 0,0476 |
+
+`extended-http-v1` doğrulamada P 0,8908, R 0,6012, F1 0,7179, ROC-AUC 0,8865, FPR 0,0476 ile
+beş araştırma hedefini de sağlar; bu metrikler seçim iyimserliği taşır.
+
+**İç gruplanmış değerlendirme (`eval_normal` 7.960 + `eval_anomalous` 4.927 = 12.887; etkin
+eşikler):**
+
+| Model | Eşik düzeni | TP | TN | FP | FN | Kesinlik | Duyarlılık | F1 | FPR | ROC-AUC | PR-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M10 temel (tarihsel, kontamine referans) | global | 1.388 | 7.744 | 216 | 3.539 | 0,8653 | 0,2817 | 0,4250 | 0,0271 | 0,7022 | 0,6621 |
+| M11 refit `core-http-v1` | global | 1.700 | 7.019 | 941 | 3.227 | 0,6437 | 0,3450 | 0,4493 | 0,1182 | 0,6334 | 0,6212 |
+| Aday `core-http-v2` | method-aware | 1.665 | 7.127 | 833 | 3.262 | 0,6665 | 0,3379 | 0,4485 | 0,1046 | 0,5521 | 0,5875 |
+| Aday `extended-http-v1` | method-aware | 2.740 | 7.050 | 910 | 2.187 | 0,7507 | 0,5561 | 0,6389 | 0,1143 | 0,7022 | 0,7174 |
+
+- M10 temel satırı `eval_normal` kayıtlarının tamamını eğitim/doğrulama sırasında gördüğü için
+  kontamine referanstır; temiz karşılaştırma `baseline_m11_refit` iledir. `extended-http-v1`
+  refit'e göre F1 +0,1897, duyarlılık +0,2111, kesinlik +0,1070, FPR −0,0039, ROC-AUC +0,0689,
+  PR-AUC +0,0962; FN 3.227 → 2.187 (−%32,2).
+- Bootstrap (%95 GA, 1.000 tekrar, seed 42; `extended-http-v1`): F1 0,6389 [0,6275; 0,6499],
+  duyarlılık 0,5561 [0,5419; 0,5697], kesinlik 0,7507 [0,7381; 0,7626], FPR 0,1143
+  [0,1077; 0,1212], ROC-AUC 0,7022 [0,6921; 0,7120], PR-AUC 0,7174 [0,7077; 0,7273].
+  `core-http-v2` F1 0,4485 [0,4343; 0,4616], FPR 0,1046 [0,0980; 0,1117], ROC-AUC 0,5521
+  [0,5411; 0,5631].
+- `core-http-v2` global eşiği iç değerlendirmede F1 0,4706/FPR 0,0510 üretir; method-aware
+  şema F1'i 0,4485'e düşürür ve FPR'ı 0,1046'ya çıkarır (POST eşiği POST normal FPR'ını doğrulamada
+  0 yaparken iç değerlendirmede %35,18'e taşır).
+
+**Metot kırılımı (iç değerlendirme, etkin eşikler):**
+
+| Model | Metot | Normal / anomali | TP | FP | Duyarlılık | FPR | Kesinlik | F1 | ROC-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Refit `core-http-v1` | GET | 6.476 / 2.779 | 1.552 | 419 | 0,5585 | 0,0647 | 0,7874 | 0,6535 | 0,8100 |
+| Refit `core-http-v1` | POST | 1.484 / 2.047 | 148 | 522 | 0,0723 | 0,3518 | 0,2209 | 0,1089 | 0,2968 |
+| Aday `core-http-v2` | GET | 6.476 / 2.779 | 1.517 | 311 | 0,5459 | 0,0480 | 0,8299 | 0,6586 | 0,7618 |
+| Aday `core-http-v2` | POST | 1.484 / 2.047 | 148 | 522 | 0,0723 | 0,3518 | 0,2209 | 0,1089 | 0,2969 |
+| Aday `extended-http-v1` | GET | 6.476 / 2.779 | 1.668 | 302 | 0,6002 | 0,0466 | 0,8467 | 0,7025 | 0,7492 |
+| Aday `extended-http-v1` | POST | 1.484 / 2.047 | 1.072 | 608 | 0,5237 | 0,4097 | 0,6381 | 0,5753 | 0,6083 |
+
+PUT için doğrulama ve değerlendirmede normal kayıt yoktur (0 normal); PUT FPR ölçülemez ve
+`extended-http-v1` dışında PUT duyarlılığı 0/101'dir.
+
+**Betimsel resmi test (N=50.970: 36.000 normal + 14.970 anomali; dondurma sonrası, bağımsız
+doğrulama değil):**
+
+| Model | Eşik düzeni | TP | TN | FP | FN | Kesinlik | Duyarlılık | F1 | FPR | Doğruluk | Dengeli doğ. | ROC-AUC | PR-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M10 temel `core-http-v1` | global | 3.988 | 34.904 | 1.096 | 10.982 | 0,7844 | 0,2664 | 0,3977 | 0,0304 | 0,7630 | 0,6180 | 0,7722 | 0,6202 |
+| M11 refit `core-http-v1` | global | 5.149 | 32.915 | 3.085 | 9.821 | 0,6253 | 0,3440 | 0,4438 | 0,0857 | 0,7468 | 0,6291 | 0,7548 | 0,6045 |
+| Aday `core-http-v2` | method-aware | 5.127 | 33.472 | 2.528 | 9.843 | 0,6698 | 0,3425 | 0,4532 | 0,0702 | 0,7573 | 0,6361 | 0,7395 | 0,6045 |
+| Aday `extended-http-v1` | method-aware | 8.537 | 33.088 | 2.912 | 6.433 | 0,7457 | 0,5703 | 0,6463 | 0,0809 | 0,8167 | 0,7447 | 0,8258 | 0,7255 |
+
+Resmi testte `extended-http-v1` POST duyarlılığı 0,5643 / POST FPR 0,1828, GET duyarlılığı
+0,5884 / GET FPR 0,0518, PUT 7/238'dir. Beş araştırma hedefi iç değerlendirmede ve betimsel
+resmi testte 0/5 sağlanır; hedefler yalnızca seçim için kullanılan doğrulamada 5/5'tir.
+
+### 3.4 Eşik aktarımı, ablasyon, gecikme ve sınırlamalar
+
+- **Eşik aktarımı:** Doğrulamada %5'lik FPR bütçesiyle kalibre edilen eşik gruplanmış iç
+  değerlendirmede `extended-http-v1` için %11,43, refit `core-http-v1` için %11,82 FPR üretir;
+  resmi testte `extended-http-v1` FPR'ı %8,09'dur. `extended-http-v1` için doğrulamada %3
+  bütçesiyle kalibre edilen eşikte iç FPR %3,19 ve F1 0,6052 olur. Eşiklerin gruplar arası
+  taşınabilirliği sınırlıdır.
+- **Ablasyon (doğrulama, 11 varyant, ortak referans hiperparametreleri):** Gövde özellikleri
+  en büyük katkıyı sağlar: gövdesiz `core + 5 URL` varyantı F1 0,3944 iken 4 gövde özelliğiyle
+  F1 0,6429'a, tam `extended` F1 0,7135'e çıkar. `query_param_value_length_mean` çıkarıldığında
+  PR-AUC hafifçe 0,8450'ye yükselirken F1 0,6760'a düşer; ileride yeniden değerlendirilebilir.
+- **Gecikme ve boyut (tek makine/oturum gözlemi):** Tekil istek medyanı `core-http-v2`
+  31,4 ms, `extended-http-v1` 47,6 ms (M10 31,8 ms); 1.000 kayıtlık toplu çağrıda kayıt başına
+  0,2509 ms ve 0,2866 ms (M10 0,1227 ms; sırasıyla ~2,0× ve ~2,3×). Artefakt boyutları
+  M10'dan küçüktür (`core-http-v2` ~2,15 MB, `extended-http-v1` ~2,78 MB, M10 ~3,09 MB).
+- **Sınırlamalar:** `core-http-v2` POST sorununu çözmez ve temiz refit'e göre istikrarlı
+  üstünlük sağlamaz; terfi için önerilmez. `extended-http-v1` gövde gerektirir, standart
+  erişim loglarında doğrudan kullanılamaz, POST FPR'ı yüksektir (%40,97 iç, %18,28 betimsel
+  resmi test) ve seçilen eşik FPR bütçesini aşar. Hiçbir değerlendirme bölümünde normal PUT
+  kaydı yoktur; CSIC 2010'da kayıt bazlı saldırı türü etiketi yoktur. Adaylar kullanılacaksa
+  insan incelemesi, gövde toplama imkânı ve daha sıkı eşik bütçesiyle yeniden değerlendirme
+  gerekir.
+- **Kod ve yeniden üretim:** `src/m11_protocol.py`, `src/m11_optimization.py`,
+  `src/m11_experiment.py`, `src/m11_plots.py`, `scripts/m11_optimization_experiment.py`;
+  `python scripts/m11_optimization_experiment.py` (tohum 42, toplam 606,65 sn, 25 çıktı,
+  `reports/optimization/experiment_manifest.json`). M10 artefakt SHA-256'ları değişmemiştir.
+
+---
+
+## 4. Ortak Güvenlik, Gizlilik ve Kullanım Notları
 
 - **Gizlilik:** Ham IP adresleri, kullanıcı aracıları, çerezler ve istek gövdeleri model
-  özelliği değildir. Hata mesajlarına ve üretilen tahmin sonuçlarına yazılmaz. Uyarı kayıtlarında
+  özelliği değildir; yalnızca deneysel `extended-http-v1` adayı açıkça sağlanan `body` alanından
+  türetilen yapısal/istatistiksel sayısal özellikleri kullanır, ham gövdeyi saklamaz. Hata
+  mesajlarına ve üretilen tahmin sonuçlarına ham içerik yazılmaz. Uyarı kayıtlarında
   bağlam alanları yalnızca operasyonel günlükleme amacıyla kullanılmalı, erişim yetkisi ve
   saklama süresi sınırlandırılmalıdır.
 - **Yanlış pozitif/negatif etkisi:** Sabit eşik nedeniyle yanlış pozitifler güvenlik ekibi için
@@ -225,7 +389,7 @@ FPR 0,0620, özgüllük 0,9380, dengeli doğruluk 0,8690, ROC-AUC 0,9549, PR-AUC
 - **Doğrulama belgeleri:** `reports/metrics/*.json` / `.csv`, `reports/figures/*.png`,
   `reports/person1_report.md` / `.docx`, `docs/REQUIREMENTS_TRACEABILITY.md`.
 
-## 4. Kaynakça
+## 5. Kaynakça
 
 - Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2008). Isolation Forest. *Proceedings of the 8th IEEE
   International Conference on Data Mining (ICDM)*, 413–422. doi:10.1109/ICDM.2008.17

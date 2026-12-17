@@ -4,15 +4,17 @@
 **Ders:** Yazılım Güvenliği — Dönem Projesi
 **Hazırlayan:** Kişi 1 — Veri ve Makine Öğrenmesi (`feature/ml-pipeline`)
 **Hedef:** Kişi 2 — Yazılım ve Güvenlik Sistemi (`feature/log-detection`)
-**Son güncelleme:** 2026-12-16 (M9 — teslim ve devir)
+**Son güncelleme:** 2026-12-17 (M11 — deneysel adaylar ve `select_predictor`; varsayılan akış değişmedi)
 **İlgili belgeler:** `docs/INTEGRATION_CONTRACT.md`, `docs/MODEL_CARD.md`, `docs/ARCHITECTURE.md`,
-`PROJECT_STATUS.md`
+`reports/optimization/M11_OPTIMIZATION_REPORT.md`, `PROJECT_STATUS.md`
 
 Bu doküman, Kişi 1'in teslim ettiği model artefaktlarının, tahmin API'sinin ve veri
 sözleşmesinin Kişi 2 tarafından nasıl kullanılacağını, nelere dikkat edilmesi gerektiğini ve
 entegrasyon testi kontrol listesini açıklar. **Yetkili teknik sözleşme
 `docs/INTEGRATION_CONTRACT.md` (`request-schema-v1` / `prediction-result-v1`) dosyasıdır**; bu
-doküman onun uygulama odaklı özetidir. Çelişki durumunda sözleşme esas alınır.
+doküman onun uygulama odaklı özetidir. Çelişki durumunda sözleşme esas alınır. M11 adayları
+(`core-http-v2`, `extended-http-v1`) **varsayılan değildir**; varsayılan `Predictor()` hâlâ
+`core-http-v1` / `1.0.0` modelini kullanır.
 
 ---
 
@@ -26,12 +28,17 @@ doküman onun uygulama odaklı özetidir. Çelişki durumunda sözleşme esas al
 | Birincil metadata | `models/model_metadata.json` | SHA-256, eşik, özellikler, hiperparametreler, doğrulama metrikleri |
 | Tamamlayıcı model artefaktı | `models/isolation_forest_behavioral.joblib` | `behavioral-v1`, sürüm `1.0.0-behavioral`, yalnızca sentetik |
 | Tamamlayıcı metadata | `models/model_metadata_behavioral.json` | Sentetik köken kaydı ve eşik dahil |
-| Tahmin API'si | `src/predictor.py` | `Predictor`, `BehavioralPredictor`, `InvalidRequestError`, `ModelArtifactError` |
+| M11 aday artefaktı (erişim logu uyumlu) | `models/isolation_forest_core_v2.joblib` | `core-http-v2`, sürüm `2.0.0-candidate`, deneysel; varsayılan değil |
+| M11 aday metadata'sı | `models/model_metadata_core_v2.json` | Şema `1.1`, metot bazlı eşikler, aday uyarısı |
+| M11 aday artefaktı (gövde gerekir) | `models/isolation_forest_extended.joblib` | `extended-http-v1`, sürüm `1.0.0-extended-candidate`, deneysel; `body` zorunlu |
+| M11 aday metadata'sı | `models/model_metadata_extended.json` | Şema `1.1`, metot bazlı eşikler, gövde koşulu |
+| Tahmin API'si | `src/predictor.py` | `Predictor`, `BehavioralPredictor`, `CoreHttpV2Predictor`, `ExtendedHttpPredictor`, `select_predictor`, `InvalidRequestError`, `ModelArtifactError` |
 | Özellik/ön işleme ortak kodu | `src/feature_extractor.py`, `src/preprocessor.py` | Eğitim ve çıkarımda aynı yol; Kişi 2 doğrudan değiştirmemeli |
 | Sentetik fixture'lar (isteğe bağlı) | `data/fixtures/*.jsonl` | Yalnızca sentetik; entegrasyon testlerinde read-only kullanılabilir |
 | Değerlendirme çıktıları | `reports/metrics/`, `reports/figures/` | Gerçek test ve sentetik senaryo sonuçları ayrı dosyalarda |
+| M11 optimizasyon kanıtları | `reports/optimization/`, `reports/figures/optimization/` | Sızıntı kontrollü iç deneyler, aday metrikleri ve 9 grafik |
 | Akademik rapor (Bölüm 2, 3, 4, 8) | `reports/person1_report.md`, `.docx` | Kişi 1 bölümleri; birleştirme Kişi 2 ile ortak yapılır |
-| Sözleşme ve model kartı | `docs/INTEGRATION_CONTRACT.md`, `docs/MODEL_CARD.md` | Girdi/çıktı şeması, sınırlamalar, güvenlik notları |
+| Sözleşme ve model kartı | `docs/INTEGRATION_CONTRACT.md`, `docs/MODEL_CARD.md` | Girdi/çıktı şeması, aday profiller, sınırlamalar, güvenlik notları |
 
 ### Kişi 1'in dokunmadığı, Kişi 2'ye ait dosyalar
 
@@ -209,6 +216,41 @@ FPR 0,0620.
   uyarıda `profile` alanıyla hangi modelin kararı olduğunu açıkça belirtin. Raporda gerçek
   CSIC metrikleri ile sentetik davranışsal metrikler ayrı tablolarda sunulmalıdır.
 
+### 6.4 M11 deneysel adayları (opsiyonel, varsayılan değil)
+
+M11 kapsamında iki aday profil değerlendirilmiştir. **Hiçbiri varsayılan yapılmamıştır;**
+`Predictor()` hâlâ `core-http-v1` / `1.0.0` ve `0.5384403345598547` eşiğiyle çalışır. Adaylar
+yalnızca `select_predictor(profile=...)`, `CoreHttpV2Predictor()` veya `ExtendedHttpPredictor()`
+ile açıkça yüklenir.
+
+| | `core-http-v2` | `extended-http-v1` |
+|---|---|---|
+| Artefakt | `models/isolation_forest_core_v2.joblib` | `models/isolation_forest_extended.joblib` |
+| Sürüm / şema | `2.0.0-candidate` / `1.1` | `1.0.0-extended-candidate` / `1.1` |
+| Erişim logu uyumu | Evet (gövde kullanmaz) | Hayır — `body` açıkça gerekir |
+| Sınıf | `CoreHttpV2Predictor` | `ExtendedHttpPredictor` |
+| Karar | Terfi için önerilmez | Yalnızca gövde sağlanabilen ortamlar için deneysel aday |
+
+- **İç gruplanmış değerlendirme (N=12.887; yalnızca M10 geliştirme verisinden türetilen
+  `m11-dev-grouped-v1`; seçim dışı ilk temiz ölçüm):** `extended-http-v1` P 0,7507 / R 0,5561 /
+  F1 0,6389 / FPR 0,1143 / ROC-AUC 0,7022; `core-http-v2` P 0,6665 / R 0,3379 / F1 0,4485 /
+  FPR 0,1046 / ROC-AUC 0,5521; temiz refit `core-http-v1` F1 0,4493 / FPR 0,1182. M10 temel
+  satırı bu iç bölümde kontamine olduğundan yalnızca tarihsel referanstır.
+- **Betimsel resmi test (N=50.970; dondurma sonrası, bağımsız doğrulama değil):**
+  `extended-http-v1` P 0,7457 / R 0,5703 / F1 0,6463 / FPR 0,0809 / ROC-AUC 0,8258; POST
+  duyarlılığı 0,5643, POST FPR 0,1828, PUT 7/238. M10 temel F1 0,3977'dir.
+- **Araştırma hedefleri:** `extended-http-v1` beş hedefi yalnızca seçim için kullanılan
+  doğrulamada sağlar (5/5; seçim iyimserliği); iç değerlendirmede ve betimsel resmi testte 0/5.
+  Doğrulamada %5 FPR bütçesiyle kalibre edilen eşik iç değerlendirmede %11,43, resmi testte
+  %8,09 FPR üretmiştir. %3 bütçesiyle iç FPR %3,19 ve F1 0,6052 olur.
+- **Gövde kuralı:** `extended-http-v1` isteklerinde `body` açıkça verilmelidir; eksik/`null`
+  `InvalidRequestError`, boş `""` geçerlidir. Ham gövde saklanmaz; yalnızca yapısal/istatistiksel
+  özellikler türetilir. Standart Apache/Nginx loglarında gövde yoksa bu aday kullanılamaz.
+- **Entegrasyon önerisi:** Varsayılan `Predictor` ile devam edin. Adayları yalnızca açık bir
+  yapılandırma/insan kararıyla ve `profile`/`model_version` alanlarını uyarıya ekleyerek kullanın;
+  aday metriklerini varsayılan M10 metrikleriyle veya sentetik `behavioral-v1` ile karıştırmayın.
+  Ayrıntılı kanıt: `reports/optimization/M11_OPTIMIZATION_REPORT.md`.
+
 ---
 
 ## 7. Önerilen Entegrasyon Akışı (Kişi 2)
@@ -279,6 +321,18 @@ kapsanmalıdır (testler ağ erişimi kullanmamalıdır):
       hatasız tamamlanır; `alerts.log` yalnızca anomali kararları için beklenen alanları içerir
       ve normalize edilmiş/kişisel veri açısından güvenli biçimdedir.
 
+**M11 adayları için opsiyonel ek kontroller (varsayılan akışı değiştirmez):**
+
+- [ ] `select_predictor(profile="core-http-v1")` varsayılan `Predictor` ile aynı sürüm/eşiği
+      döndürür; `Predictor()` davranışı değişmemiştir.
+- [ ] Aday kullanılacaksa `select_predictor(profile="core-http-v2")` /
+      `select_predictor(profile="extended-http-v1")` doğru `profile`, `model_version` ve etkin
+      `threshold` değerlerini döndürür.
+- [ ] `extended-http-v1` için `body` eksik/`null` → `InvalidRequestError`; `body=""` kabul
+      edilir; `body` sağlanamayan log satırlarında aday kullanılmaz.
+- [ ] Aday kararları uyarıda `profile`/`model_version` ile ayırt edilir; varsayılan ve sentetik
+      metriklerle tek birleşik skorda karıştırılmaz.
+
 ---
 
 ## 9. Bilinen Sınırlamalar ve İletişim Noktaları
@@ -294,10 +348,16 @@ kapsanmalıdır (testler ağ erişimi kullanmamalıdır):
   doldurma yapılır ve hassasiyet düşer.
 - **CSIC 2010'da kategori etiketi yoktur:** SQLi/XSS/dizin tarama kırılımı yalnızca sentetik
   senaryo içindir; raporda bu ayrım korunmalıdır.
+- **M11 adayları deneyseldir:** `core-http-v2` POST sorununu çözmez; `extended-http-v1` gövde
+  gerektirir ve eşik aktarımı zayıftır (doğrulama %5 FPR bütçesi → iç %11,43 / betimsel resmi
+  test %8,09). Adaylar varsayılan değildir; terfi için insan incelemesi ve daha sıkı eşik
+  bütçesiyle yeniden değerlendirme gerekir. Hiçbir bölümde normal PUT kaydı yoktur; PUT FPR
+  ölçülemez. M11 resmi test sayıları betimseldir, bağımsız doğrulama değildir.
 - **Sözleşme değişikliği:** `request-schema-v1` / `prediction-result-v1` üzerinde geriye
   uyumsuz değişiklik gerekirse (alan kaldırma/yeniden adlandırma, skor yönü, özellik sırası)
   Kişi 1 ile görüşülmeli ve yeni sözleşme sürümü açılmalıdır. Geriye uyumlu isteğe bağlı alan
-  eklemek model özelliklerini değiştirmiyorsa v1 içinde kalabilir.
+  eklemek model özelliklerini değiştirmiyorsa v1 içinde kalabilir; M11 adayları bu nedenle
+  geriye uyumlu opt-in profiller olarak eklenmiştir.
 - **Rapor bölümleri:** Kişi 1 Bölüm 2, 3, 4, 8'i `reports/person1_report.*` olarak teslim
   etti. Kişi 2 Bölüm 1, 5, 6, 7, 9'u tamamlayıp nihai raporu birleştirir; birleştirmede Kişi
   1'in bölümlerindeki sayıları `reports/metrics/` ve `reports/figures/` ile tutarlı tutmalıdır.

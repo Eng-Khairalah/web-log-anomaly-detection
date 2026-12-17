@@ -2,7 +2,7 @@
 
 **Depo:** https://github.com/Eng-Khairalah/web-log-anomaly-detection (özel / private)
 **Ders:** Yazılım Güvenliği — Dönem Projesi
-**Sürüm:** 1.0.0 (Kişi 1 / Veri ve Makine Öğrenmesi teslimatları tamamlandı)
+**Sürüm:** 1.1.0 (Kişi 1 / Veri ve Makine Öğrenmesi teslimatları tamamlandı; M11 optimizasyon adayları eklendi, varsayılan model değişmedi)
 **Durum:** Ayrıntılı ilerleme, doğrulanmış komutlar ve CI kaydı için `PROJECT_STATUS.md`.
 
 Bu proje, web uygulamalarının HTTP erişim loglarını toplu (batch) veya akış biçiminde analiz
@@ -10,13 +10,17 @@ ederek Isolation Forest algoritmasıyla anomali tespiti yapan modüler bir güve
 geliştirmeyi amaçlar. Kişi 1 (Veri ve Makine Öğrenmesi), **gerçek CSIC 2010 HTTP Dataset** ile
 eğitilen ve standart erişim loglarından çıkarılabilen `core-http-v1` birincil modelini, isteğe
 bağlı **yalnızca sentetik** `behavioral-v1` tamamlayıcı modelini, tahmin API'sini, değerlendirme
-ve görselleri, raporu ve Kişi 2 devir dokümanlarını üretmiştir. Log okuma/ayrıştırma, akış
-tespiti, uyarı yönetimi, CLI/panel ve entegrasyon testleri Kişi 2'nin (`feature/log-detection`)
-sorumluluğundadır.
+ve görselleri, raporu ve Kişi 2 devir dokümanlarını üretmiştir. M11 kapsamında ayrıca sızıntı
+kontrollü iç bölümlerde iki deneysel aday (`core-http-v2`, `extended-http-v1`) incelenmiş ve
+gövde gerektiren `extended-http-v1` adayı korunmuştur; **varsayılan `Predictor` hâlâ
+`core-http-v1` (`1.0.0`) modelini kullanır.** Log okuma/ayrıştırma, akış tespiti, uyarı yönetimi,
+CLI/panel ve entegrasyon testleri Kişi 2'nin (`feature/log-detection`) sorumluluğundadır.
 
-> **Önemli ayrım:** `core-http-v1` metrikleri **gerçek CSIC 2010** verisine aittir.
-> `behavioral-v1` modeli ve metrikleri **yalnızca deterministik sentetik yerel simülasyona**
-> aittir. Bu iki sonuç kümesi karşılaştırılmaz ve tek bir performans skorunda birleştirilmez.
+> **Önemli ayrım:** `core-http-v1`, `core-http-v2` ve `extended-http-v1` metrikleri **gerçek CSIC
+> 2010** verisine aittir; M11 aday metrikleri ayrı protokol ve bölümlere (`m11-dev-grouped-v1`)
+> aittir ve varsayılan model metrikleriyle karıştırılmaz. `behavioral-v1` modeli ve metrikleri
+> **yalnızca deterministik sentetik yerel simülasyona** aittir. Hiçbir sonuç kümesi tek bir
+> performans skorunda birleştirilmez.
 
 ## Hızlı Bağlantılar
 
@@ -30,6 +34,9 @@ sorumluluğundadır.
   [`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md)
 - Akademik rapor (Kişi 1 bölümleri 2, 3, 4, 8): `reports/person1_report.md` ve
   `reports/person1_report.docx`
+- M11 optimizasyon raporu ve kanıtları: [`reports/optimization/M11_OPTIMIZATION_REPORT.md`](reports/optimization/M11_OPTIMIZATION_REPORT.md)
+  (`M11_EVALUATION_PROTOCOL.md`, `root_cause_analysis.md`, JSON/CSV çıktıları ve
+  `reports/figures/optimization/` altında 9 grafik)
 - Çalışma kuralları: [`AGENTS.md`](AGENTS.md) — güncel durum: [`PROJECT_STATUS.md`](PROJECT_STATUS.md)
 
 ## Dallar ve Ekip
@@ -51,7 +58,7 @@ oluşturmaz/değiştirmez.
 `src/preprocessor.py`) kullanır:
 
 1. **Eğitim akışı (Kişi 1):** CSIC 2010 ham istekleri → ayrıştırma/doğrulama/temizleme
-   (`src/dataset_loader.py`) → 15 çekirdek özellik → ön işleme (yalnızca eğitim setinde fit) →
+   (`src/dataset_loader.py`) → çekirdek özellik → ön işleme (yalnızca eğitim setinde fit) →
    Isolation Forest eğitimi → doğrulama setinde hiperparametre seçimi ve eşik kalibrasyonu →
    Joblib artefaktı + JSON metadata.
 2. **Tahmin akışı (Kişi 2 entegrasyonu):** Apache/Nginx erişim logu veya simüle akış → Kişi 2
@@ -61,19 +68,28 @@ oluşturmaz/değiştirmez.
 
 **Özellik profilleri:**
 
-- `core-http-v1` (birincil, model sürümü `1.0.0`): yalnızca `method` (kategorik) + 14 sayısal URL
-  istatistiği (uzunluklar, yol parçası/parametre sayıları, yüzde-kodlu karakter oranı, özel
-  karakter/digit oranı, benzersiz karakter sayısı). Durum kodu, zaman, IP, gövde, hız
-  kullanılmaz; CSIC 2010'da bulunmayan alanlar uydurulmaz.
-- `behavioral-v1` (tamamlayıcı, `1.0.0-behavioral`): çekirdek özelliklere `status_code`,
-  `request_rate` (son 60 saniyede istemci başına istek sayısı) ve `failed_request_ratio` (aynı
-  pencerede durum kodu ≥ 400 oranı) ekler. Yalnızca sentetik veriyle eğitilir.
+- `core-http-v1` (birincil/varsayılan, model sürümü `1.0.0`, şema `1.0`): yalnızca `method`
+  (kategorik) + 14 sayısal URL istatistiği (uzunluklar, yol parçası/parametre sayıları,
+  yüzde-kodlu karakter oranı, özel karakter/digit oranı, benzersiz karakter sayısı). Durum kodu,
+  zaman, IP, gövde, hız kullanılmaz; CSIC 2010'da bulunmayan alanlar uydurulmaz.
+- `behavioral-v1` (tamamlayıcı, `1.0.0-behavioral`, şema `1.0`): çekirdek özelliklere
+  `status_code`, `request_rate` (son 60 saniyede istemci başına istek sayısı) ve
+  `failed_request_ratio` (aynı pencerede durum kodu ≥ 400 oranı) ekler. Yalnızca sentetik
+  veriyle eğitilir ve gerçek CSIC metrikleriyle karıştırılmaz.
+- `core-http-v2` (M11 **deneysel aday**, `2.0.0-candidate`, şema `1.1`): `core-http-v1` + 3 ek
+  URL özelliği (`query_encoded_ratio`, `query_special_char_ratio`, `url_letter_ratio`); erişim
+  logu uyumludur. Varsayılan değildir.
+- `extended-http-v1` (M11 **deneysel aday**, `1.0.0-extended-candidate`, şema `1.1`):
+  `core-http-v2` + 2 ek sorgu ve 4 yapısal/istatistiksel gövde özelliği (toplam 23 sayısal +
+  `method`); `body` açıkça sağlanmalıdır (eksik/`null` reddedilir, `""` geçerlidir). Gövde
+  içermeyen standart erişim loglarında kullanılamaz; varsayılan değildir.
 
 **Skor ve karar:** `anomaly_score = -IsolationForest.score_samples(X)`; büyük değer daha
 anormaldir (skor bir olasılık **değildir**). Karar kuralı `is_anomaly = anomaly_score >
 threshold` (kesin büyüktür). Eşik yalnızca doğrulama setinde kalibre edilir; test bölümleri
-eğitim, seçim ve kalibrasyonda kullanılmaz. Ayrıntılı sözleşme:
-[`docs/INTEGRATION_CONTRACT.md`](docs/INTEGRATION_CONTRACT.md).
+eğitim, seçim ve kalibrasyonda kullanılmaz. M11 adaylarında `GET`/`POST` için doğrulama
+desteği yeterliyse metot bazlı eşik kullanılabilir; `PUT`/bilinmeyen metotlar global eşiğe
+düşer. Ayrıntılı sözleşme: [`docs/INTEGRATION_CONTRACT.md`](docs/INTEGRATION_CONTRACT.md).
 
 ## Kurulum
 
@@ -143,6 +159,9 @@ python -m src.train_model --include-behavioral
 # Dokunulmamış test değerlendirmesi + sentetik senaryo + 9 Türkçe grafik; ~45 sn
 python -m src.evaluate
 
+# M11 aday optimizasyon deneyi (yalnızca M10 geliştirme verisi; tohum 42; ~10 dk; 25 çıktı)
+python scripts/m11_optimization_experiment.py
+
 # Kişi 1 raporunun DOCX sürümünü yeniden üret (Times New Roman 12 pt, 1,5 satır aralığı)
 python scripts/build_report_docx.py
 ```
@@ -153,14 +172,22 @@ büyükleyecek biçimde kalibre eder. `--skip-checks` ölçekleme/contamination 
 deneylerini atlar; `--skip-behavioral` yalnızca birincil modeli üretir. `evaluate.py` ayrıca
 `--skip-behavioral` ve `--skip-figures` seçeneklerini destekler. Giriş/çıktı dizinleri
 `--raw-dir`, `--models-dir`, `--fixtures-dir`, `--metrics-dir` ve `--figures-dir` ile
-değiştirilebilir.
+değiştirilebilir. `scripts/m11_optimization_experiment.py` resmi testi yalnızca dondurma
+sonrası betimsel kıyaslama için okur; seçim yalnızca `m11-dev-grouped-v1` doğrulama bölümünde
+yapılır. Ayrıntılar: [`reports/optimization/M11_OPTIMIZATION_REPORT.md`](reports/optimization/M11_OPTIMIZATION_REPORT.md).
 
-Üretilen artefaktlar:
+Üretilen artefaktlar (M10 varsayılanları ve M11 deneysel adayları):
 
-| Dosya | Boyut | SHA-256 |
-|---|---:|---|
-| `models/isolation_forest.joblib` | 3.242.373 bayt | `e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29` |
-| `models/isolation_forest_behavioral.joblib` | 4.652.573 bayt | `c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882` |
+| Dosya | Durum / profil | Boyut | SHA-256 |
+|---|---|---:|---|
+| `models/isolation_forest.joblib` | **Varsayılan** `core-http-v1` / `1.0.0` | 3.242.373 bayt | `e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29` |
+| `models/isolation_forest_behavioral.joblib` | Tamamlayıcı sentetik `behavioral-v1` / `1.0.0-behavioral` | 4.652.573 bayt | `c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882` |
+| `models/isolation_forest_core_v2.joblib` | Deneysel aday `core-http-v2` / `2.0.0-candidate` | 2.250.405 bayt | `9c9b0ce15bf4fa76fc41651f4f8f2116e39f547d9b99ddcb80ada42331454809` |
+| `models/isolation_forest_extended.joblib` | Deneysel aday `extended-http-v1` / `1.0.0-extended-candidate` | 2.912.438 bayt | `bf205b5b10f8e4eb0efeecfe896c85e972c620ec1c115298949f95a090e33d1f` |
+
+Her artefaktın yanında `models/model_metadata*.json` (eşik, şema, özellik listesi, hiperparametreler,
+doğrulama metrikleri, SHA-256) bulunur. M10 artefaktları ve `Predictor()` varsayılanı M11'de
+değiştirilmemiştir.
 
 **Güvenlik:** Joblib/pickle tabanlıdır; yalnızca bu depodaki güvenilir yerel artefaktlar
 yüklenmelidir. Dışarıdan gelen dosyalar asla yüklenmemelidir.
@@ -218,6 +245,32 @@ scan = behavioral.predict(
 # anomaly_score 0.6530139725164988 > 0.5796683565499241 -> is_anomaly True
 ```
 
+**M11 deneysel adayları (varsayılan değildir; açık seçim gerekir):**
+
+```python
+from src.predictor import ExtendedHttpPredictor, select_predictor
+
+# Erişim logu uyumlu aday (gövde kullanmaz):
+core_v2 = select_predictor(profile="core-http-v2")
+core_v2.predict({"method": "GET", "url": "/tienda1/index.jsp"})
+# {'anomaly_score': 0.4888591571596626, 'threshold': 0.5299868401533097,
+#  'is_anomaly': False, 'label': 'normal',
+#  'model_version': '2.0.0-candidate', 'profile': 'core-http-v2'}
+
+# Gövde gerektiren aday: body açıkça verilmelidir ("" geçerli; eksik/None -> InvalidRequestError)
+extended = ExtendedHttpPredictor()  # veya select_predictor(profile="extended-http-v1")
+extended.predict({"method": "GET", "url": "/tienda1/index.jsp", "body": ""})
+# {'anomaly_score': 0.49663642792460144, 'threshold': 0.5063294797404153,
+#  'is_anomaly': False, 'label': 'normal',
+#  'model_version': '1.0.0-extended-candidate', 'profile': 'extended-http-v1'}
+```
+
+`select_predictor(profile=...)` yalnızca `"core-http-v1"` (varsayılan `Predictor`),
+`"core-http-v2"` (`CoreHttpV2Predictor`), `"extended-http-v1"` (`ExtendedHttpPredictor`) ve
+`"behavioral-v1"` (`BehavioralPredictor`) profillerini kabul eder; bilinmeyen profilde açık hata
+verir. `extended-http-v1` POST normal örneklerinde yüksek yanlış pozitif üretir (iç POST FPR
+0,4097) ve gövde sağlanamayan ortamlarda kullanılamaz; bu nedenle deneysel aday olarak kalır.
+
 `schema` kuralları: `method` ve `url` zorunludur; geçersiz kayıtta kayıt indeksli Türkçe mesajla
 `InvalidRequestError` (`ValueError` alt sınıfı) yükseltilir; bozuk/uyumsuz artefaktta
 `ModelArtifactError` oluşur; `predict_batch([])` → `[]` döndürür. Eksik/bozuk ayrıntılı alan
@@ -250,6 +303,44 @@ alınmıştır; üretilmiş/uydurulmuş değer yoktur.
   kesinlik 0,7954, F1 0,3991, ROC-AUC 0,5777, PR-AUC 0,7384. Anomali kayıtları hiçbir
   analizde çıkarılmamıştır.
 
+### Gerçek CSIC 2010 — M11 optimize aday deneyleri (`m11-dev-grouped-v1`; varsayılan değil)
+
+> Bu bölümdeki sayılar M10 geliştirme verisinden türetilen sızıntı kontrollü gruplanmış iç
+> protokole aittir (`reports/optimization/`, tohum 42; kanonik/tam parmak izi kesişimi 0;
+> resmi testle kayıt kesişimi 0). Resmi test satırı M10'da gözlemlendiği için **dondurma sonrası
+> betimsel kıyaslama**dır, yeni bağımsız doğrulama değildir. `extended-http-v1` dışındaki
+> adaylar bu raporda özetlenir; tam kanıt `reports/optimization/M11_OPTIMIZATION_REPORT.md`
+> ve JSON/CSV dosyalarındadır.
+
+| Model (iç gruplanmış değerlendirme, N=12.887) | Eşik düzeni | TP | TN | FP | FN | Kesinlik | Duyarlılık | F1 | FPR | ROC-AUC | PR-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M10 temel (tarihsel, kontamine referans) | global | 1.388 | 7.744 | 216 | 3.539 | 0,8653 | 0,2817 | 0,4250 | 0,0271 | 0,7022 | 0,6621 |
+| M11 refit `core-http-v1` (temiz referans) | global | 1.700 | 7.019 | 941 | 3.227 | 0,6437 | 0,3450 | 0,4493 | 0,1182 | 0,6334 | 0,6212 |
+| Aday `core-http-v2` | method-aware | 1.665 | 7.127 | 833 | 3.262 | 0,6665 | 0,3379 | 0,4485 | 0,1046 | 0,5521 | 0,5875 |
+| Aday `extended-http-v1` | method-aware | 2.740 | 7.050 | 910 | 2.187 | 0,7507 | 0,5561 | 0,6389 | 0,1143 | 0,7022 | 0,7174 |
+
+- `extended-http-v1` temiz refit'e göre F1 +0,1897, duyarlılık +0,2111, kesinlik +0,1070, FPR
+  −0,0039, ROC-AUC +0,0689, PR-AUC +0,0962 üretir; FN 3.227 → 2.187 (−%32,2). POST duyarlılığı
+  0'dan 0,5237'ye çıkar (POST FPR 0,4097); GET F1 0,7025'tir. `core-http-v2` POST sorununu
+  çözmez (POST duyarlılığı 0,0723); global eşikte iç F1 0,4706/FPR 0,0510 iken method-aware
+  şema F1'i 0,4485'e düşürür, FPR'ı 0,1046'ya çıkarır.
+- **Resmi test (betimsel, N=50.970):** `extended-http-v1` TP 8.537, TN 33.088, FP 2.912,
+  FN 6.433; kesinlik 0,7457, duyarlılık 0,5703, F1 0,6463, FPR 0,0809, ROC-AUC 0,8258, PR-AUC
+  0,7255 (M10: F1 0,3977). POST duyarlılığı 0,5643 (M10: 0), POST FPR 0,1828; PUT 7/238
+  (normal PUT kaydı hiçbir bölümde yoktur, PUT FPR ölçülemez). M10 temel satırı birebir yeniden
+  üretilmiştir.
+- **Araştırma hedefleri** (P ≥ 0,80, R ≥ 0,60, F1 ≥ 0,65, ROC-AUC ≥ 0,85, FPR ≤ 0,05):
+  `extended-http-v1` yalnızca seçim için kullanılan doğrulamada 5/5 hedefi sağlar (seçim
+  iyimserliği); iç gruplanmış değerlendirmede ve betimsel resmi testte 0/5 hedef sağlanır.
+  %5'lik doğrulama FPR bütçesi iç değerlendirmede %11,43, resmi testte %8,09 FPR'a taşar; %3
+  bütçesiyle iç FPR %3,19 ve F1 0,6052 olur.
+- **Karar:** Varsayılan `core-http-v1` / `1.0.0` değişmedi. `core-http-v2` terfi için önerilmez.
+  `extended-http-v1` yalnızca gövde sağlanabilen ortamlar için deneysel adaydır; gövde
+  özellikleri ablasyonda en büyük katkıyı sağlar. `behavioral-v1` bu karara dahil değildir.
+- **Çalıştırma:** `scripts/m11_optimization_experiment.py` 606,65 sn; 25 çıktı
+  `reports/optimization/experiment_manifest.json` içinde SHA-256 ile listelenmiştir; 9 Türkçe
+  grafik `reports/figures/optimization/` altındadır. M10 artefakt SHA-256'ları değişmemiştir.
+
 ### Sentetik yerel simülasyon — tamamlayıcı model `behavioral-v1` (CSIC'den AYRI)
 
 > Aşağıdaki tüm değerler `src/behavioral_data.py` tarafından üretilen sentetik fixture'lara
@@ -274,12 +365,15 @@ alınmıştır; üretilmiş/uydurulmuş değer yoktur.
 - `python -m src.evaluate` → çıkış kodu 0; duvar süresi 44,94 sn; manifest kalemlerinin toplamı
   36,60 sn (yükleme + çekirdek değerlendirme 22,01 sn, senaryo 1,35 sn, grafikler 13,09 sn,
   metrik yazımı 0,15 sn).
-- `python -m pytest -v` → **82 test geçti** (12 veri yükleyici, 30 özellik çıkarıcı,
-  7 ön işleme, 18 model, 7 davranışsal model, 8 değerlendirme).
-- `ruff check .` ve `ruff format --check .` temizdir.
+- `python scripts/m11_optimization_experiment.py` → çıkış kodu 0; toplam 606,65 sn; 25 çıktı
+  manifest ile doğrulandı; M10 artefaktları değişmedi.
+- `python -m pytest -v` → **107 test geçti** (12 veri yükleyici, 36 özellik çıkarıcı,
+  7 ön işleme, 18 model, 7 davranışsal model, 8 değerlendirme, 7 M11 aday tahmincisi,
+  12 M11 optimizasyon).
+- `ruff check .` ve `ruff format --check .` temizdir (36 dosya).
 - GitHub Actions CI (`.github/workflows/ci.yml`; Python 3.13, bağımlılık kurulumu,
   `ruff check .`, `ruff format --check .`, `pytest -v`; veri seti indirmez) `feature/ml-pipeline`
-  dalına gönderimlerde çalışır.
+  dalına gönderimlerde çalışır; M11 dahil son çalıştırmalar başarılıdır.
 
 ## Test, Lint ve Rapor
 
@@ -292,14 +386,15 @@ python scripts/build_report_docx.py
 
 Testler küçük, kontrollü fixture'lar kullanır; büyük veri setini indirmeye veya ağ erişimine
 ihtiyaç duymaz. `scripts/build_report_docx.py`, `reports/person1_report.md` dosyasını Türkçe
-akademik biçimde (Times New Roman 12 pt gövde, 1,5 satır aralığı, A4, 17 tablo ve 9 gerçek
+akademik biçimde (Times New Roman 12 pt gövde, 1,5 satır aralığı, A4, 32 tablo ve 18 gerçek
 grafik) `reports/person1_report.docx` olarak üretir.
 
 Kişi 1 raporu yalnızca kendi bölümlerini kapsar: **Bölüm 2** (anomali tespiti ve Isolation Forest
-teorisi), **Bölüm 3** (CSIC 2010 veri seti, özellik çıkarımı, ön işleme), **Bölüm 4** (model
-eğitimi, hiperparametre seçimi, eşik kalibrasyonu, kayıt ve API) ve **Bölüm 8** (gerçek test ve
-sentetik senaryo sonuçları, duyarlılık analizi, grafikler). Bölüm 1, 5, 6, 7 ve 9 Kişi 2 ve ortak
-sorumluluktadır.
+teorisi), **Bölüm 3** (CSIC 2010 veri seti, özellik çıkarımı, ön işleme; M11 profilleri ve
+protokolü §3.7), **Bölüm 4** (model eğitimi, hiperparametre seçimi, eşik kalibrasyonu, kayıt ve
+API; M11 deneyleri §4.8) ve **Bölüm 8** (gerçek test ve sentetik senaryo sonuçları, duyarlılık
+analizi, grafikler; M11 iç değerlendirme, metot/eşik duyarlılığı, betimsel resmi test,
+ablasyon/gecikme ve karar §8.9–§8.13). Bölüm 1, 5, 6, 7 ve 9 Kişi 2 ve ortak sorumluluktadır.
 
 ## Önemli Sınırlamalar
 
@@ -314,6 +409,13 @@ sorumluluktadır.
    düşer.
 5. `anomaly_score` bir olasılık değildir; eşik uyarı/triage amaçlıdır ve üretim dağılımı
    değişirse yeniden kalibrasyon gerekir.
+6. M11 adayları varsayılan değildir: `core-http-v2` POST sorununu çözmemiştir;
+   `extended-http-v1` gövde gerektirir ve doğrulamada kalibre edilen %5 FPR bütçesi iç
+   değerlendirmede %11,43, resmi testte %8,09 FPR üretmiştir. M11 resmi test sayıları
+   betimseldir; hiçbir aday araştırma hedeflerini doğrulama dışındaki kümelerde sağlamamıştır.
+   Hiçbir değerlendirme bölümünde normal PUT kaydı yoktur; PUT FPR ölçülemez. CSIC 2010'da
+   kayıt bazlı saldırı türü etiketi bulunmadığından tür (SQLi/XSS vb.) kırılımı yalnızca
+   sentetik senaryo içindir.
 
 Ayrıntılı model kartı: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md). Kişi 2'nin entegrasyon
 adımları ve test kontrol listesi: [`docs/HANDOFF_PERSON2.md`](docs/HANDOFF_PERSON2.md).
