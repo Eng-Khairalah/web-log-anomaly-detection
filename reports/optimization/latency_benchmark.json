@@ -1,0 +1,94 @@
+{
+  "generated_at_utc": "2026-12-16T20:21:59+00:00",
+  "environment": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.5"
+  },
+  "method": "time.perf_counter; single-record calls after 5 warm-up calls (200 repeats); batch of 1000 records after 3 warm-up calls (10 repeats); median reported",
+  "models": {
+    "baseline_m10": {
+      "model_id": "baseline_m10",
+      "label": "M10 temel modeli (core-http-v1)",
+      "profile": "core-http-v1",
+      "model_version": "1.0.0",
+      "artifact_filename": "isolation_forest.joblib",
+      "artifact_sha256": "e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29",
+      "artifact_size_bytes": 3242373,
+      "single_get": {
+        "repeats": 200,
+        "median_ms": 31.798550000530668,
+        "mean_ms": 34.406299499532906,
+        "p95_ms": 50.40845000330591
+      },
+      "single_post": {
+        "repeats": 200,
+        "median_ms": 30.935299990233034,
+        "mean_ms": 32.82556499965722,
+        "p95_ms": 44.496645011531655
+      },
+      "batch": {
+        "records": 1000,
+        "repeats": 10,
+        "median_total_ms": 122.68235000374261,
+        "median_ms_per_record": 0.12268235000374261,
+        "mean_ms_per_record": 0.12485641999810468
+      }
+    },
+    "core_v2": {
+      "model_id": "core_v2",
+      "label": "Aday core-http-v2",
+      "profile": "core-http-v2",
+      "model_version": "2.0.0-candidate",
+      "artifact_filename": "isolation_forest_core_v2.joblib",
+      "artifact_sha256": "9c9b0ce15bf4fa76fc41651f4f8f2116e39f547d9b99ddcb80ada42331454809",
+      "artifact_size_bytes": 2250405,
+      "single_get": {
+        "repeats": 200,
+        "median_ms": 31.361549990833737,
+        "mean_ms": 42.41977149795275,
+        "p95_ms": 112.91699000430522
+      },
+      "single_post": {
+        "repeats": 200,
+        "median_ms": 31.154700001934543,
+        "mean_ms": 40.92157449937076,
+        "p95_ms": 98.0304949873243
+      },
+      "batch": {
+        "records": 1000,
+        "repeats": 10,
+        "median_total_ms": 250.87484999676235,
+        "median_ms_per_record": 0.25087484999676235,
+        "mean_ms_per_record": 0.2862844499963103
+      }
+    },
+    "extended": {
+      "model_id": "extended",
+      "label": "Aday extended-http-v1",
+      "profile": "extended-http-v1",
+      "model_version": "1.0.0-extended-candidate",
+      "artifact_filename": "isolation_forest_extended.joblib",
+      "artifact_sha256": "bf205b5b10f8e4eb0efeecfe896c85e972c620ec1c115298949f95a090e33d1f",
+      "artifact_size_bytes": 2912438,
+      "single_get": {
+        "repeats": 200,
+        "median_ms": 47.59980000380892,
+        "mean_ms": 67.55699050045223,
+        "p95_ms": 153.2794550133985
+      },
+      "single_post": {
+        "repeats": 200,
+        "median_ms": 46.11589999694843,
+        "mean_ms": 67.9452515002049,
+        "p95_ms": 149.40428998525022
+      },
+      "batch": {
+        "records": 1000,
+        "repeats": 10,
+        "median_total_ms": 286.58629998972174,
+        "median_ms_per_record": 0.28658629998972174,
+        "mean_ms_per_record": 0.3284541400033049
+      }
+    }
+  }
+}

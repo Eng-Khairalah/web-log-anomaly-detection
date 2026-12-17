@@ -1,0 +1,264 @@
+{
+  "protocol_version": "m11-dev-grouped-v1",
+  "seed": 42,
+  "data_sources": {
+    "normal_pool": "normalTrafficTraining.txt (official training partition)",
+    "anomalous_pool": "M10 validation_anomalous share (40% deterministic development share of anomalousTrafficTest.txt); observed M10 test anomalies are excluded",
+    "anomalous_pool_records": 10095,
+    "anomalous_pool_unique_canonical_groups": 7099,
+    "official_test_used_in_m11_splits": false,
+    "official_test_record_id_overlap": 0
+  },
+  "strategy": {
+    "group_key": "sha256(method + '\\n' + canonical_origin_form_url + '\\n' + body); query parameters sorted, percent-encoding hex uppercase",
+    "normal_split": "Grouped hash bucket by canonical fingerprint into train/val/eval normal (0.60/0.20/0.20)",
+    "anomalous_split": "Within each HTTP method, grouped hash bucket by canonical fingerprint into validation/evaluation anomalous (0.50/0.50)",
+    "preprocessing_fit_on": "train_normal only",
+    "feature_and_hyperparameter_selection": "train_normal fit; val_normal + val_anomalous",
+    "threshold_calibration": "val_normal + val_anomalous only",
+    "evaluation": "eval_normal + eval_anomalous (internal independent evaluation); official test partitions are frozen and used only as a descriptive post-freeze benchmark"
+  },
+  "counts": {
+    "train_normal": 20036,
+    "val_normal": 8004,
+    "val_anomalous": 5168,
+    "eval_normal": 7960,
+    "eval_anomalous": 4927
+  },
+  "splits": {
+    "train_normal": {
+      "records": 20036,
+      "normal_records": 20036,
+      "anomalous_records": 0,
+      "method_distribution": {
+        "GET": 15530,
+        "POST": 4506
+      },
+      "unique_request_fingerprints": 5820,
+      "unique_canonical_groups": 5820,
+      "unique_template_keys": 25,
+      "records_with_body": 4506
+    },
+    "val_normal": {
+      "records": 8004,
+      "normal_records": 8004,
+      "anomalous_records": 0,
+      "method_distribution": {
+        "GET": 5994,
+        "POST": 2010
+      },
+      "unique_request_fingerprints": 1938,
+      "unique_canonical_groups": 1938,
+      "unique_template_keys": 16,
+      "records_with_body": 2010
+    },
+    "val_anomalous": {
+      "records": 5168,
+      "normal_records": 0,
+      "anomalous_records": 5168,
+      "method_distribution": {
+        "GET": 3331,
+        "POST": 1779,
+        "PUT": 58
+      },
+      "unique_request_fingerprints": 3598,
+      "unique_canonical_groups": 3598,
+      "unique_template_keys": 639,
+      "records_with_body": 1837
+    },
+    "eval_normal": {
+      "records": 7960,
+      "normal_records": 7960,
+      "anomalous_records": 0,
+      "method_distribution": {
+        "GET": 6476,
+        "POST": 1484
+      },
+      "unique_request_fingerprints": 1886,
+      "unique_canonical_groups": 1886,
+      "unique_template_keys": 17,
+      "records_with_body": 1484
+    },
+    "eval_anomalous": {
+      "records": 4927,
+      "normal_records": 0,
+      "anomalous_records": 4927,
+      "method_distribution": {
+        "GET": 2779,
+        "POST": 2047,
+        "PUT": 101
+      },
+      "unique_request_fingerprints": 3501,
+      "unique_canonical_groups": 3501,
+      "unique_template_keys": 624,
+      "records_with_body": 2148
+    }
+  },
+  "overlap_audit": {
+    "canonical_group_overlaps": {
+      "train_normal__vs__val_normal": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "train_normal__vs__val_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "train_normal__vs__eval_normal": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "train_normal__vs__eval_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_normal__vs__val_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_normal__vs__eval_normal": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_normal__vs__eval_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_anomalous__vs__eval_normal": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_anomalous__vs__eval_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "eval_normal__vs__eval_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      }
+    },
+    "exact_fingerprint_overlaps": {
+      "train_normal__vs__val_normal": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "train_normal__vs__val_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "train_normal__vs__eval_normal": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "train_normal__vs__eval_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_normal__vs__val_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_normal__vs__eval_normal": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_normal__vs__eval_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_anomalous__vs__eval_normal": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "val_anomalous__vs__eval_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      },
+      "eval_normal__vs__eval_anomalous": {
+        "shared_groups": 0,
+        "left_records": 0,
+        "right_records": 0
+      }
+    },
+    "template_overlap_diagnostic": {
+      "train_normal__vs__val_normal": {
+        "shared_groups": 10,
+        "left_records": 6036,
+        "right_records": 2004
+      },
+      "train_normal__vs__val_anomalous": {
+        "shared_groups": 14,
+        "left_records": 9036,
+        "right_records": 2289
+      },
+      "train_normal__vs__eval_normal": {
+        "shared_groups": 12,
+        "left_records": 7036,
+        "right_records": 2960
+      },
+      "train_normal__vs__eval_anomalous": {
+        "shared_groups": 14,
+        "left_records": 9036,
+        "right_records": 2203
+      },
+      "val_normal__vs__val_anomalous": {
+        "shared_groups": 12,
+        "left_records": 4004,
+        "right_records": 2042
+      },
+      "val_normal__vs__eval_normal": {
+        "shared_groups": 10,
+        "left_records": 2004,
+        "right_records": 1960
+      },
+      "val_normal__vs__eval_anomalous": {
+        "shared_groups": 12,
+        "left_records": 4004,
+        "right_records": 2073
+      },
+      "val_anomalous__vs__eval_normal": {
+        "shared_groups": 12,
+        "left_records": 2080,
+        "right_records": 2960
+      },
+      "val_anomalous__vs__eval_anomalous": {
+        "shared_groups": 101,
+        "left_records": 3635,
+        "right_records": 3468
+      },
+      "eval_normal__vs__eval_anomalous": {
+        "shared_groups": 12,
+        "left_records": 2960,
+        "right_records": 2027
+      }
+    },
+    "canonical_group_leakage_total": 0,
+    "exact_fingerprint_leakage_total": 0,
+    "template_overlap_note": "CSIC 2010 normal traffic is generated from 36 page templates with random values; template overlap across random variants is inherent to the dataset and is reported as a diagnostic. Exact duplicates and encoding/parameter-order near-duplicates are grouped and never cross a split boundary.",
+    "leakage_free_by_canonical_group": true
+  },
+  "inference_notes": [
+    "M10 artifacts and official test metrics are left untouched.",
+    "Real CSIC 2010 optimization experiments are kept separate from synthetic behavioral-v1.",
+    "M11 thresholds are selected on validation data only and frozen before internal evaluation."
+  ]
+}

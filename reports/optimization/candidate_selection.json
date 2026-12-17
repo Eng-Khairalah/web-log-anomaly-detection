@@ -1,0 +1,1450 @@
+{
+  "generated_at_utc": "2026-12-16T20:19:13+00:00",
+  "protocol_version": "m11-dev-grouped-v1",
+  "random_seed": 42,
+  "target_fpr": 0.05,
+  "grid": {
+    "n_estimators": [
+      100,
+      200,
+      300
+    ],
+    "max_samples": [
+      0.33,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "max_features": [
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ]
+  },
+  "selection_metric": "validation_pr_auc (tie-break: validation_roc_auc; earliest grid order)",
+  "threshold_policy": "maximize_validation_f1_subject_to_fpr_budget",
+  "ablation_reference_configuration": {
+    "n_estimators": 100,
+    "max_samples": 0.75,
+    "max_features": 0.4,
+    "contamination": "auto",
+    "bootstrap": false,
+    "random_state": 42,
+    "target_fpr": 0.05,
+    "selection_data": "val_normal + val_anomalous only"
+  },
+  "feature_ablation_rows": [
+    {
+      "variant": "core_v1_baseline",
+      "description": "core-http-v1 (14 temel URL özelliği)",
+      "group": "baseline_core_v1",
+      "n_numeric_features": 14,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 1.1803,
+      "threshold": 0.5092391470851283,
+      "validation_precision": 0.8346895074946467,
+      "validation_recall": 0.37712848297213625,
+      "validation_f1_score": 0.5195255231240837,
+      "validation_accuracy": 0.7263133920437291,
+      "validation_balanced_accuracy": 0.6644512979578322,
+      "validation_fpr": 0.04822588705647177,
+      "validation_roc_auc": 0.7953432702186058,
+      "validation_pr_auc": 0.7200065179022981,
+      "validation_tp": 1949,
+      "validation_tn": 7618,
+      "validation_fp": 386,
+      "validation_fn": 3219
+    },
+    {
+      "variant": "core_v2_exported",
+      "description": "core-http-v2 (3 URL ek özelliği)",
+      "group": "core_v2",
+      "n_numeric_features": 17,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|query_encoded_ratio|query_special_char_ratio|url_letter_ratio",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 1.0743,
+      "threshold": 0.5064077163861336,
+      "validation_precision": 0.8436507936507937,
+      "validation_recall": 0.41137770897832815,
+      "validation_f1_score": 0.5530697190426639,
+      "validation_accuracy": 0.7391436380200425,
+      "validation_balanced_accuracy": 0.6810761608359907,
+      "validation_fpr": 0.049225387306346825,
+      "validation_roc_auc": 0.8182421705169087,
+      "validation_pr_auc": 0.7559839142066475,
+      "validation_tp": 2126,
+      "validation_tn": 7610,
+      "validation_fp": 394,
+      "validation_fn": 3042
+    },
+    {
+      "variant": "core_url5_no_body",
+      "description": "core + 5 URL ek özelliği (gövde yok)",
+      "group": "ablation_url",
+      "n_numeric_features": 19,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|query_encoded_ratio|query_special_char_ratio|query_entropy|query_param_value_length_mean|url_letter_ratio",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 0.9525,
+      "threshold": 0.5505981086737715,
+      "validation_precision": 0.9079497907949791,
+      "validation_recall": 0.25193498452012386,
+      "validation_f1_score": 0.3944259315358982,
+      "validation_accuracy": 0.6964773762526572,
+      "validation_balanced_accuracy": 0.6177216151985927,
+      "validation_fpr": 0.01649175412293853,
+      "validation_roc_auc": 0.7987284898572385,
+      "validation_pr_auc": 0.7034584909012018,
+      "validation_tp": 1302,
+      "validation_tn": 7872,
+      "validation_fp": 132,
+      "validation_fn": 3866
+    },
+    {
+      "variant": "core_plus_body4",
+      "description": "core + 4 gövde özelliği (URL ek yok)",
+      "group": "ablation_body",
+      "n_numeric_features": 18,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|body_encoded_ratio|body_special_char_ratio|body_non_alnum_ratio_ns|body_length",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 0.8951,
+      "threshold": 0.5089175064814607,
+      "validation_precision": 0.8685770750988142,
+      "validation_recall": 0.5102554179566563,
+      "validation_f1_score": 0.6428571428571428,
+      "validation_accuracy": 0.7775584573337382,
+      "validation_balanced_accuracy": 0.7302026714970689,
+      "validation_fpr": 0.04985007496251874,
+      "validation_roc_auc": 0.8570133953920872,
+      "validation_pr_auc": 0.8166327397247861,
+      "validation_tp": 2637,
+      "validation_tn": 7605,
+      "validation_fp": 399,
+      "validation_fn": 2531
+    },
+    {
+      "variant": "extended_exported",
+      "description": "extended-http-v1 (5 URL + 4 gövde)",
+      "group": "extended_http_v1",
+      "n_numeric_features": 23,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|query_encoded_ratio|query_special_char_ratio|query_entropy|query_param_value_length_mean|url_letter_ratio|body_encoded_ratio|body_special_char_ratio|body_non_alnum_ratio_ns|body_length",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 0.8554,
+      "threshold": 0.5074613315569155,
+      "validation_precision": 0.8912728327051319,
+      "validation_recall": 0.5948142414860681,
+      "validation_f1_score": 0.7134733666009051,
+      "validation_accuracy": 0.8125569389614333,
+      "validation_balanced_accuracy": 0.7739813336365873,
+      "validation_fpr": 0.04685157421289355,
+      "validation_roc_auc": 0.8864656898524422,
+      "validation_pr_auc": 0.840364208742274,
+      "validation_tp": 3074,
+      "validation_tn": 7629,
+      "validation_fp": 375,
+      "validation_fn": 2094
+    },
+    {
+      "variant": "extended_minus_body_encoded_ratio",
+      "description": "extended - body_encoded_ratio",
+      "group": "ablation_body_leave_one_out",
+      "n_numeric_features": 22,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|query_encoded_ratio|query_special_char_ratio|query_entropy|query_param_value_length_mean|url_letter_ratio|body_special_char_ratio|body_non_alnum_ratio_ns|body_length",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 0.9957,
+      "threshold": 0.5077756823522177,
+      "validation_precision": 0.8830749354005168,
+      "validation_recall": 0.5290247678018576,
+      "validation_f1_score": 0.6616650532429815,
+      "validation_accuracy": 0.7877315517764956,
+      "validation_balanced_accuracy": 0.7418986907475056,
+      "validation_fpr": 0.04522738630684658,
+      "validation_roc_auc": 0.8606146447867398,
+      "validation_pr_auc": 0.8090388088821355,
+      "validation_tp": 2734,
+      "validation_tn": 7642,
+      "validation_fp": 362,
+      "validation_fn": 2434
+    },
+    {
+      "variant": "extended_minus_body_special_char_ratio",
+      "description": "extended - body_special_char_ratio",
+      "group": "ablation_body_leave_one_out",
+      "n_numeric_features": 22,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|query_encoded_ratio|query_special_char_ratio|query_entropy|query_param_value_length_mean|url_letter_ratio|body_encoded_ratio|body_non_alnum_ratio_ns|body_length",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 0.803,
+      "threshold": 0.5107275188886337,
+      "validation_precision": 0.8723675813656668,
+      "validation_recall": 0.5290247678018576,
+      "validation_f1_score": 0.6586364731390026,
+      "validation_accuracy": 0.7848466443972062,
+      "validation_balanced_accuracy": 0.7395248776540522,
+      "validation_fpr": 0.04997501249375312,
+      "validation_roc_auc": 0.8778558911333806,
+      "validation_pr_auc": 0.8325353695849684,
+      "validation_tp": 2734,
+      "validation_tn": 7604,
+      "validation_fp": 400,
+      "validation_fn": 2434
+    },
+    {
+      "variant": "extended_minus_body_non_alnum_ratio_ns",
+      "description": "extended - body_non_alnum_ratio_ns",
+      "group": "ablation_body_leave_one_out",
+      "n_numeric_features": 22,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|query_encoded_ratio|query_special_char_ratio|query_entropy|query_param_value_length_mean|url_letter_ratio|body_encoded_ratio|body_special_char_ratio|body_length",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 0.7649,
+      "threshold": 0.509564091069417,
+      "validation_precision": 0.8791246960750261,
+      "validation_recall": 0.48974458204334365,
+      "validation_f1_score": 0.6290543059525289,
+      "validation_accuracy": 0.7733829334952931,
+      "validation_balanced_accuracy": 0.7231331605868893,
+      "validation_fpr": 0.043478260869565216,
+      "validation_roc_auc": 0.8672460282049379,
+      "validation_pr_auc": 0.8064594902281317,
+      "validation_tp": 2531,
+      "validation_tn": 7656,
+      "validation_fp": 348,
+      "validation_fn": 2637
+    },
+    {
+      "variant": "extended_minus_body_length",
+      "description": "extended - body_length",
+      "group": "ablation_body_leave_one_out",
+      "n_numeric_features": 22,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|query_encoded_ratio|query_special_char_ratio|query_entropy|query_param_value_length_mean|url_letter_ratio|body_encoded_ratio|body_special_char_ratio|body_non_alnum_ratio_ns",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 0.7922,
+      "threshold": 0.5187875428526849,
+      "validation_precision": 0.9066433566433566,
+      "validation_recall": 0.5017414860681114,
+      "validation_f1_score": 0.64598903836572,
+      "validation_accuracy": 0.7842392954752505,
+      "validation_balanced_accuracy": 0.7341915826142655,
+      "validation_fpr": 0.03335832083958021,
+      "validation_roc_auc": 0.8686679178792956,
+      "validation_pr_auc": 0.8123736424977882,
+      "validation_tp": 2593,
+      "validation_tn": 7737,
+      "validation_fp": 267,
+      "validation_fn": 2575
+    },
+    {
+      "variant": "extended_minus_query_param_value_length_mean",
+      "description": "extended - query_param_value_length_mean",
+      "group": "ablation_url_leave_one_out",
+      "n_numeric_features": 22,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|query_encoded_ratio|query_special_char_ratio|query_entropy|url_letter_ratio|body_encoded_ratio|body_special_char_ratio|body_non_alnum_ratio_ns|body_length",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 0.7813,
+      "threshold": 0.5093636392183023,
+      "validation_precision": 0.8789098792195726,
+      "validation_recall": 0.5491486068111455,
+      "validation_f1_score": 0.675955698463737,
+      "validation_accuracy": 0.7934254479198299,
+      "validation_balanced_accuracy": 0.750149016049251,
+      "validation_fpr": 0.04885057471264368,
+      "validation_roc_auc": 0.8873378350491936,
+      "validation_pr_auc": 0.8450362448982917,
+      "validation_tp": 2838,
+      "validation_tn": 7613,
+      "validation_fp": 391,
+      "validation_fn": 2330
+    },
+    {
+      "variant": "extended_minus_query_entropy",
+      "description": "extended - query_entropy",
+      "group": "ablation_url_leave_one_out",
+      "n_numeric_features": 22,
+      "numeric_features": "url_length|path_length|query_length|path_segment_count|max_path_segment_length|query_param_count|max_param_value_length|encoded_char_count|encoded_char_ratio|special_char_count|special_char_ratio|digit_count|digit_ratio|unique_char_count|query_encoded_ratio|query_special_char_ratio|query_param_value_length_mean|url_letter_ratio|body_encoded_ratio|body_special_char_ratio|body_non_alnum_ratio_ns|body_length",
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.4,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42,
+      "fit_seconds": 0.7447,
+      "threshold": 0.5068187746965164,
+      "validation_precision": 0.8825644098262433,
+      "validation_recall": 0.570046439628483,
+      "validation_f1_score": 0.6926875146955092,
+      "validation_accuracy": 0.801548739750987,
+      "validation_balanced_accuracy": 0.7605354636923025,
+      "validation_fpr": 0.04897551224387806,
+      "validation_roc_auc": 0.87422230738346,
+      "validation_pr_auc": 0.826301886363854,
+      "validation_tp": 2946,
+      "validation_tn": 7612,
+      "validation_fp": 392,
+      "validation_fn": 2222
+    }
+  ],
+  "profiles": {
+    "core-http-v1": {
+      "model_id": "baseline_m11_refit",
+      "profile": "core-http-v1",
+      "model_version": "m11-refit-core-http-v1",
+      "selected_candidate_index": 11,
+      "selected_candidate": {
+        "profile": "core-http-v1",
+        "candidate_index": 11,
+        "feature_schema_version": "1.0",
+        "n_numeric_features": 14,
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42,
+        "fit_seconds": 0.825,
+        "threshold": 0.5151405573799533,
+        "target_fpr": 0.05,
+        "validation_precision": 0.8184294144348615,
+        "validation_recall": 0.34887770897832815,
+        "validation_f1_score": 0.48921448921448923,
+        "validation_accuracy": 0.7141664136046159,
+        "validation_balanced_accuracy": 0.6494513482422875,
+        "validation_specificity": 0.9500249875062469,
+        "validation_fpr": 0.04997501249375312,
+        "validation_roc_auc": 0.8236408474361889,
+        "validation_pr_auc": 0.75630792961759,
+        "validation_tp": 1803,
+        "validation_tn": 7604,
+        "validation_fp": 400,
+        "validation_fn": 3365,
+        "selected": true
+      },
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "candidates_evaluated": 48,
+      "selection_seconds": 116.9966,
+      "global_threshold": 0.5151405573799533,
+      "threshold_scheme": "global",
+      "selected_method_thresholds": {},
+      "threshold_analysis": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "global_calibration": {
+          "policy": "maximize_validation_f1_subject_to_fpr_budget",
+          "target_fpr": 0.05,
+          "threshold": 0.5151405573799533,
+          "decision_rule": "anomaly iff score > threshold (strict)",
+          "validation_normal_rows": 8004,
+          "validation_anomalous_rows": 5168,
+          "validation_tp": 1803,
+          "validation_fp": 400,
+          "validation_fn": 3365,
+          "validation_tn": 7604,
+          "validation_precision": 0.8184294144348615,
+          "validation_recall": 0.34887770897832815,
+          "validation_fpr": 0.04997501249375312,
+          "validation_f1_score": 0.48921448921448923,
+          "candidates_considered": 2125
+        },
+        "global_metrics": {
+          "threshold": 0.5151405573799533,
+          "score_direction": "higher_is_more_anomalous",
+          "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+          "positive_class": "anomaly",
+          "n_samples": 13172,
+          "n_actual_anomalies": 5168,
+          "n_actual_normals": 8004,
+          "tp": 1803,
+          "tn": 7604,
+          "fp": 400,
+          "fn": 3365,
+          "confusion_matrix": [
+            [
+              7604,
+              400
+            ],
+            [
+              3365,
+              1803
+            ]
+          ],
+          "confusion_matrix_labels": {
+            "rows": [
+              "normal",
+              "anomaly"
+            ],
+            "columns": [
+              "normal",
+              "anomaly"
+            ]
+          },
+          "accuracy": 0.7141664136046159,
+          "precision": 0.8184294144348615,
+          "recall": 0.34887770897832815,
+          "tpr": 0.34887770897832815,
+          "specificity": 0.9500249875062469,
+          "tnr": 0.9500249875062469,
+          "fpr": 0.04997501249375312,
+          "fnr": 0.6511222910216719,
+          "f1_score": 0.48921448921448923,
+          "f1": 0.48921448921448923,
+          "balanced_accuracy": 0.6494513482422875,
+          "roc_auc": 0.8236408474361889,
+          "pr_auc": 0.75630792961759,
+          "auc_defined": true,
+          "zero_division_policy": "undefined ratios are reported as 0.0"
+        },
+        "method_aware_metrics": null,
+        "method_thresholds": {},
+        "selected_thresholds": {},
+        "selected_scheme": "global",
+        "selected_validation_metrics": {
+          "threshold": 0.5151405573799533,
+          "score_direction": "higher_is_more_anomalous",
+          "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+          "positive_class": "anomaly",
+          "n_samples": 13172,
+          "n_actual_anomalies": 5168,
+          "n_actual_normals": 8004,
+          "tp": 1803,
+          "tn": 7604,
+          "fp": 400,
+          "fn": 3365,
+          "confusion_matrix": [
+            [
+              7604,
+              400
+            ],
+            [
+              3365,
+              1803
+            ]
+          ],
+          "confusion_matrix_labels": {
+            "rows": [
+              "normal",
+              "anomaly"
+            ],
+            "columns": [
+              "normal",
+              "anomaly"
+            ]
+          },
+          "accuracy": 0.7141664136046159,
+          "precision": 0.8184294144348615,
+          "recall": 0.34887770897832815,
+          "tpr": 0.34887770897832815,
+          "specificity": 0.9500249875062469,
+          "tnr": 0.9500249875062469,
+          "fpr": 0.04997501249375312,
+          "fnr": 0.6511222910216719,
+          "f1_score": 0.48921448921448923,
+          "f1": 0.48921448921448923,
+          "balanced_accuracy": 0.6494513482422875,
+          "roc_auc": 0.8236408474361889,
+          "pr_auc": 0.75630792961759,
+          "auc_defined": true,
+          "zero_division_policy": "undefined ratios are reported as 0.0"
+        },
+        "decision_rule": "protocol-matched baseline refit uses the single global threshold"
+      },
+      "validation_metrics_global": {
+        "threshold": 0.5151405573799533,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 13172,
+        "n_actual_anomalies": 5168,
+        "n_actual_normals": 8004,
+        "tp": 1803,
+        "tn": 7604,
+        "fp": 400,
+        "fn": 3365,
+        "confusion_matrix": [
+          [
+            7604,
+            400
+          ],
+          [
+            3365,
+            1803
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.7141664136046159,
+        "precision": 0.8184294144348615,
+        "recall": 0.34887770897832815,
+        "tpr": 0.34887770897832815,
+        "specificity": 0.9500249875062469,
+        "tnr": 0.9500249875062469,
+        "fpr": 0.04997501249375312,
+        "fnr": 0.6511222910216719,
+        "f1_score": 0.48921448921448923,
+        "f1": 0.48921448921448923,
+        "balanced_accuracy": 0.6494513482422875,
+        "roc_auc": 0.8236408474361889,
+        "pr_auc": 0.75630792961759,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      },
+      "validation_metrics_effective": {
+        "threshold": 0.5151405573799533,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 13172,
+        "n_actual_anomalies": 5168,
+        "n_actual_normals": 8004,
+        "tp": 1803,
+        "tn": 7604,
+        "fp": 400,
+        "fn": 3365,
+        "confusion_matrix": [
+          [
+            7604,
+            400
+          ],
+          [
+            3365,
+            1803
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.7141664136046159,
+        "precision": 0.8184294144348615,
+        "recall": 0.34887770897832815,
+        "tpr": 0.34887770897832815,
+        "specificity": 0.9500249875062469,
+        "tnr": 0.9500249875062469,
+        "fpr": 0.04997501249375312,
+        "fnr": 0.6511222910216719,
+        "f1_score": 0.48921448921448923,
+        "f1": 0.48921448921448923,
+        "balanced_accuracy": 0.6494513482422875,
+        "roc_auc": 0.8236408474361889,
+        "pr_auc": 0.75630792961759,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      },
+      "artifact": null,
+      "artifact_path": null,
+      "metadata_path": null
+    },
+    "core-http-v2": {
+      "model_id": "core_v2",
+      "profile": "core-http-v2",
+      "model_version": "2.0.0-candidate",
+      "selected_candidate_index": 9,
+      "selected_candidate": {
+        "profile": "core-http-v2",
+        "candidate_index": 9,
+        "feature_schema_version": "1.1",
+        "n_numeric_features": 17,
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.3,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42,
+        "fit_seconds": 0.8364,
+        "threshold": 0.5187536120804185,
+        "target_fpr": 0.05,
+        "validation_precision": 0.8147113594040968,
+        "validation_recall": 0.33862229102167185,
+        "validation_f1_score": 0.4784034991798797,
+        "validation_accuracy": 0.7102945642271485,
+        "validation_balanced_accuracy": 0.6444485767951937,
+        "validation_specificity": 0.9502748625687156,
+        "validation_fpr": 0.04972513743128436,
+        "validation_roc_auc": 0.8211321728841462,
+        "validation_pr_auc": 0.7686764947774629,
+        "validation_tp": 1750,
+        "validation_tn": 7606,
+        "validation_fp": 398,
+        "validation_fn": 3418,
+        "selected": true
+      },
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.3,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "candidates_evaluated": 48,
+      "selection_seconds": 120.2479,
+      "global_threshold": 0.5187536120804185,
+      "threshold_scheme": "method_aware",
+      "selected_method_thresholds": {
+        "GET": 0.5299868401533097,
+        "POST": 0.4873825916308537
+      },
+      "threshold_analysis": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "min_normal_support": 100,
+        "min_anomalous_support": 50,
+        "eligible_methods": [
+          "GET",
+          "POST"
+        ],
+        "fallback_methods": [
+          "PUT",
+          "unknown"
+        ],
+        "global_calibration": {
+          "policy": "maximize_validation_f1_subject_to_fpr_budget",
+          "target_fpr": 0.05,
+          "threshold": 0.5187536120804185,
+          "decision_rule": "anomaly iff score > threshold (strict)",
+          "validation_normal_rows": 8004,
+          "validation_anomalous_rows": 5168,
+          "validation_tp": 1750,
+          "validation_fp": 398,
+          "validation_fn": 3418,
+          "validation_tn": 7606,
+          "validation_precision": 0.8147113594040968,
+          "validation_recall": 0.33862229102167185,
+          "validation_fpr": 0.04972513743128436,
+          "validation_f1_score": 0.4784034991798797,
+          "candidates_considered": 2195
+        },
+        "method_thresholds": {
+          "GET": 0.5299868401533097,
+          "POST": 0.4873825916308537
+        },
+        "method_details": {
+          "GET": {
+            "method": "GET",
+            "eligible": true,
+            "reason": "support_ok",
+            "n_normal": 5994,
+            "n_anomalous": 3331,
+            "min_normal": 100,
+            "min_anomalous": 50,
+            "threshold": 0.5299868401533097,
+            "calibration": {
+              "policy": "maximize_validation_f1_subject_to_fpr_budget",
+              "target_fpr": 0.05,
+              "threshold": 0.5299868401533097,
+              "decision_rule": "anomaly iff score > threshold (strict)",
+              "validation_normal_rows": 5994,
+              "validation_anomalous_rows": 3331,
+              "validation_tp": 1610,
+              "validation_fp": 299,
+              "validation_fn": 1721,
+              "validation_tn": 5695,
+              "validation_precision": 0.8433734939759037,
+              "validation_recall": 0.48333833683578503,
+              "validation_fpr": 0.049883216549883216,
+              "validation_f1_score": 0.6145038167938931,
+              "candidates_considered": 2183
+            }
+          },
+          "POST": {
+            "method": "POST",
+            "eligible": true,
+            "reason": "support_ok",
+            "n_normal": 2010,
+            "n_anomalous": 1779,
+            "min_normal": 100,
+            "min_anomalous": 50,
+            "threshold": 0.4873825916308537,
+            "calibration": {
+              "policy": "maximize_validation_f1_subject_to_fpr_budget",
+              "target_fpr": 0.05,
+              "threshold": 0.4873825916308537,
+              "decision_rule": "anomaly iff score > threshold (strict)",
+              "validation_normal_rows": 2010,
+              "validation_anomalous_rows": 1779,
+              "validation_tp": 217,
+              "validation_fp": 0,
+              "validation_fn": 1562,
+              "validation_tn": 2010,
+              "validation_precision": 1.0,
+              "validation_recall": 0.12197863968521641,
+              "validation_fpr": 0.0,
+              "validation_f1_score": 0.21743486973947893,
+              "candidates_considered": 7
+            }
+          }
+        },
+        "decision_rule": "method_aware selected only if validation F1 is strictly higher than global and validation FPR stays within the target budget; otherwise global; PUT/unknown methods always fall back to the global threshold",
+        "global_metrics": {
+          "threshold": 0.5187536120804185,
+          "score_direction": "higher_is_more_anomalous",
+          "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+          "positive_class": "anomaly",
+          "n_samples": 13172,
+          "n_actual_anomalies": 5168,
+          "n_actual_normals": 8004,
+          "tp": 1750,
+          "tn": 7606,
+          "fp": 398,
+          "fn": 3418,
+          "confusion_matrix": [
+            [
+              7606,
+              398
+            ],
+            [
+              3418,
+              1750
+            ]
+          ],
+          "confusion_matrix_labels": {
+            "rows": [
+              "normal",
+              "anomaly"
+            ],
+            "columns": [
+              "normal",
+              "anomaly"
+            ]
+          },
+          "accuracy": 0.7102945642271485,
+          "precision": 0.8147113594040968,
+          "recall": 0.33862229102167185,
+          "tpr": 0.33862229102167185,
+          "specificity": 0.9502748625687156,
+          "tnr": 0.9502748625687156,
+          "fpr": 0.04972513743128436,
+          "fnr": 0.6613777089783281,
+          "f1_score": 0.4784034991798797,
+          "f1": 0.4784034991798797,
+          "balanced_accuracy": 0.6444485767951937,
+          "roc_auc": 0.8211321728841462,
+          "pr_auc": 0.7686764947774629,
+          "auc_defined": true,
+          "zero_division_policy": "undefined ratios are reported as 0.0"
+        },
+        "method_aware_metrics": {
+          "threshold": null,
+          "threshold_scheme": "per_method_effective_thresholds",
+          "effective_threshold_values": [
+            0.4873825916308537,
+            0.5187536120804185,
+            0.5299868401533097
+          ],
+          "score_direction": "higher_is_more_anomalous",
+          "decision_rule": "predicted anomaly iff anomaly_score > effective_threshold (strict, per method)",
+          "positive_class": "anomaly",
+          "n_samples": 13172,
+          "n_actual_anomalies": 5168,
+          "n_actual_normals": 8004,
+          "tp": 1827,
+          "tn": 7705,
+          "fp": 299,
+          "fn": 3341,
+          "confusion_matrix": [
+            [
+              7705,
+              299
+            ],
+            [
+              3341,
+              1827
+            ]
+          ],
+          "confusion_matrix_labels": {
+            "rows": [
+              "normal",
+              "anomaly"
+            ],
+            "columns": [
+              "normal",
+              "anomaly"
+            ]
+          },
+          "accuracy": 0.7236562405101731,
+          "precision": 0.8593603010348071,
+          "recall": 0.35352167182662536,
+          "tpr": 0.35352167182662536,
+          "specificity": 0.9626436781609196,
+          "tnr": 0.9626436781609196,
+          "fpr": 0.03735632183908046,
+          "fnr": 0.6464783281733746,
+          "f1_score": 0.5009596928982726,
+          "f1": 0.5009596928982726,
+          "balanced_accuracy": 0.6580826749937725,
+          "roc_auc": 0.8211321728841462,
+          "pr_auc": 0.7686764947774629,
+          "auc_defined": true,
+          "zero_division_policy": "undefined ratios are reported as 0.0"
+        },
+        "selected_scheme": "method_aware",
+        "selected_method_thresholds": {
+          "GET": 0.5299868401533097,
+          "POST": 0.4873825916308537
+        },
+        "selected_validation_metrics": {
+          "threshold": null,
+          "threshold_scheme": "per_method_effective_thresholds",
+          "effective_threshold_values": [
+            0.4873825916308537,
+            0.5187536120804185,
+            0.5299868401533097
+          ],
+          "score_direction": "higher_is_more_anomalous",
+          "decision_rule": "predicted anomaly iff anomaly_score > effective_threshold (strict, per method)",
+          "positive_class": "anomaly",
+          "n_samples": 13172,
+          "n_actual_anomalies": 5168,
+          "n_actual_normals": 8004,
+          "tp": 1827,
+          "tn": 7705,
+          "fp": 299,
+          "fn": 3341,
+          "confusion_matrix": [
+            [
+              7705,
+              299
+            ],
+            [
+              3341,
+              1827
+            ]
+          ],
+          "confusion_matrix_labels": {
+            "rows": [
+              "normal",
+              "anomaly"
+            ],
+            "columns": [
+              "normal",
+              "anomaly"
+            ]
+          },
+          "accuracy": 0.7236562405101731,
+          "precision": 0.8593603010348071,
+          "recall": 0.35352167182662536,
+          "tpr": 0.35352167182662536,
+          "specificity": 0.9626436781609196,
+          "tnr": 0.9626436781609196,
+          "fpr": 0.03735632183908046,
+          "fnr": 0.6464783281733746,
+          "f1_score": 0.5009596928982726,
+          "f1": 0.5009596928982726,
+          "balanced_accuracy": 0.6580826749937725,
+          "roc_auc": 0.8211321728841462,
+          "pr_auc": 0.7686764947774629,
+          "auc_defined": true,
+          "zero_division_policy": "undefined ratios are reported as 0.0"
+        }
+      },
+      "validation_metrics_global": {
+        "threshold": 0.5187536120804185,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 13172,
+        "n_actual_anomalies": 5168,
+        "n_actual_normals": 8004,
+        "tp": 1750,
+        "tn": 7606,
+        "fp": 398,
+        "fn": 3418,
+        "confusion_matrix": [
+          [
+            7606,
+            398
+          ],
+          [
+            3418,
+            1750
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.7102945642271485,
+        "precision": 0.8147113594040968,
+        "recall": 0.33862229102167185,
+        "tpr": 0.33862229102167185,
+        "specificity": 0.9502748625687156,
+        "tnr": 0.9502748625687156,
+        "fpr": 0.04972513743128436,
+        "fnr": 0.6613777089783281,
+        "f1_score": 0.4784034991798797,
+        "f1": 0.4784034991798797,
+        "balanced_accuracy": 0.6444485767951937,
+        "roc_auc": 0.8211321728841462,
+        "pr_auc": 0.7686764947774629,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      },
+      "validation_metrics_effective": {
+        "threshold": null,
+        "threshold_scheme": "per_method_effective_thresholds",
+        "effective_threshold_values": [
+          0.4873825916308537,
+          0.5187536120804185,
+          0.5299868401533097
+        ],
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > effective_threshold (strict, per method)",
+        "positive_class": "anomaly",
+        "n_samples": 13172,
+        "n_actual_anomalies": 5168,
+        "n_actual_normals": 8004,
+        "tp": 1827,
+        "tn": 7705,
+        "fp": 299,
+        "fn": 3341,
+        "confusion_matrix": [
+          [
+            7705,
+            299
+          ],
+          [
+            3341,
+            1827
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.7236562405101731,
+        "precision": 0.8593603010348071,
+        "recall": 0.35352167182662536,
+        "tpr": 0.35352167182662536,
+        "specificity": 0.9626436781609196,
+        "tnr": 0.9626436781609196,
+        "fpr": 0.03735632183908046,
+        "fnr": 0.6464783281733746,
+        "f1_score": 0.5009596928982726,
+        "f1": 0.5009596928982726,
+        "balanced_accuracy": 0.6580826749937725,
+        "roc_auc": 0.8211321728841462,
+        "pr_auc": 0.7686764947774629,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      },
+      "artifact": {
+        "file": "isolation_forest_core_v2.joblib",
+        "sha256": "9c9b0ce15bf4fa76fc41651f4f8f2116e39f547d9b99ddcb80ada42331454809",
+        "size_bytes": 2250405,
+        "compression": "joblib compress=3"
+      },
+      "artifact_path": "models/isolation_forest_core_v2.joblib",
+      "metadata_path": "models/model_metadata_core_v2.json",
+      "parity_check": {
+        "records_checked": 13172,
+        "max_abs_score_diff": 0.0,
+        "max_abs_threshold_diff": 0.0,
+        "decision_agreement": true,
+        "scores_match_within_1e-9": true,
+        "thresholds_match_within_1e-9": true
+      },
+      "metadata_sha256": "64ec4b87214ee63ba4a3c1557f130c6c60649864a5edc3ebaf5831e997f8e309"
+    },
+    "extended-http-v1": {
+      "model_id": "extended",
+      "profile": "extended-http-v1",
+      "model_version": "1.0.0-extended-candidate",
+      "selected_candidate_index": 10,
+      "selected_candidate": {
+        "profile": "extended-http-v1",
+        "candidate_index": 10,
+        "feature_schema_version": "1.1",
+        "n_numeric_features": 23,
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.4,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42,
+        "fit_seconds": 0.6949,
+        "threshold": 0.5074613315569155,
+        "target_fpr": 0.05,
+        "validation_precision": 0.8912728327051319,
+        "validation_recall": 0.5948142414860681,
+        "validation_f1_score": 0.7134733666009051,
+        "validation_accuracy": 0.8125569389614333,
+        "validation_balanced_accuracy": 0.7739813336365873,
+        "validation_specificity": 0.9531484257871065,
+        "validation_fpr": 0.04685157421289355,
+        "validation_roc_auc": 0.8864656898524422,
+        "validation_pr_auc": 0.840364208742274,
+        "validation_tp": 3074,
+        "validation_tn": 7629,
+        "validation_fp": 375,
+        "validation_fn": 2094,
+        "selected": true
+      },
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.4,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "candidates_evaluated": 48,
+      "selection_seconds": 104.9959,
+      "global_threshold": 0.5074613315569155,
+      "threshold_scheme": "method_aware",
+      "selected_method_thresholds": {
+        "GET": 0.5063294797404153,
+        "POST": 0.5074613315569155
+      },
+      "threshold_analysis": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "min_normal_support": 100,
+        "min_anomalous_support": 50,
+        "eligible_methods": [
+          "GET",
+          "POST"
+        ],
+        "fallback_methods": [
+          "PUT",
+          "unknown"
+        ],
+        "global_calibration": {
+          "policy": "maximize_validation_f1_subject_to_fpr_budget",
+          "target_fpr": 0.05,
+          "threshold": 0.5074613315569155,
+          "decision_rule": "anomaly iff score > threshold (strict)",
+          "validation_normal_rows": 8004,
+          "validation_anomalous_rows": 5168,
+          "validation_tp": 3074,
+          "validation_fp": 375,
+          "validation_fn": 2094,
+          "validation_tn": 7629,
+          "validation_precision": 0.8912728327051319,
+          "validation_recall": 0.5948142414860681,
+          "validation_fpr": 0.04685157421289355,
+          "validation_f1_score": 0.7134733666009051,
+          "candidates_considered": 3451
+        },
+        "method_thresholds": {
+          "GET": 0.5063294797404153,
+          "POST": 0.5074613315569155
+        },
+        "method_details": {
+          "GET": {
+            "method": "GET",
+            "eligible": true,
+            "reason": "support_ok",
+            "n_normal": 5994,
+            "n_anomalous": 3331,
+            "min_normal": 100,
+            "min_anomalous": 50,
+            "threshold": 0.5063294797404153,
+            "calibration": {
+              "policy": "maximize_validation_f1_subject_to_fpr_budget",
+              "target_fpr": 0.05,
+              "threshold": 0.5063294797404153,
+              "decision_rule": "anomaly iff score > threshold (strict)",
+              "validation_normal_rows": 5994,
+              "validation_anomalous_rows": 3331,
+              "validation_tp": 1968,
+              "validation_fp": 292,
+              "validation_fn": 1363,
+              "validation_tn": 5702,
+              "validation_precision": 0.8707964601769912,
+              "validation_recall": 0.590813569498649,
+              "validation_fpr": 0.04871538204871538,
+              "validation_f1_score": 0.7039885530316581,
+              "candidates_considered": 2252
+            }
+          },
+          "POST": {
+            "method": "POST",
+            "eligible": true,
+            "reason": "support_ok",
+            "n_normal": 2010,
+            "n_anomalous": 1779,
+            "min_normal": 100,
+            "min_anomalous": 50,
+            "threshold": 0.5074613315569155,
+            "calibration": {
+              "policy": "maximize_validation_f1_subject_to_fpr_budget",
+              "target_fpr": 0.05,
+              "threshold": 0.5074613315569155,
+              "decision_rule": "anomaly iff score > threshold (strict)",
+              "validation_normal_rows": 2010,
+              "validation_anomalous_rows": 1779,
+              "validation_tp": 1136,
+              "validation_fp": 89,
+              "validation_fn": 643,
+              "validation_tn": 1921,
+              "validation_precision": 0.9273469387755102,
+              "validation_recall": 0.6385609893198426,
+              "validation_fpr": 0.044278606965174126,
+              "validation_f1_score": 0.7563249001331559,
+              "candidates_considered": 1162
+            }
+          }
+        },
+        "decision_rule": "method_aware selected only if validation F1 is strictly higher than global and validation FPR stays within the target budget; otherwise global; PUT/unknown methods always fall back to the global threshold",
+        "global_metrics": {
+          "threshold": 0.5074613315569155,
+          "score_direction": "higher_is_more_anomalous",
+          "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+          "positive_class": "anomaly",
+          "n_samples": 13172,
+          "n_actual_anomalies": 5168,
+          "n_actual_normals": 8004,
+          "tp": 3074,
+          "tn": 7629,
+          "fp": 375,
+          "fn": 2094,
+          "confusion_matrix": [
+            [
+              7629,
+              375
+            ],
+            [
+              2094,
+              3074
+            ]
+          ],
+          "confusion_matrix_labels": {
+            "rows": [
+              "normal",
+              "anomaly"
+            ],
+            "columns": [
+              "normal",
+              "anomaly"
+            ]
+          },
+          "accuracy": 0.8125569389614333,
+          "precision": 0.8912728327051319,
+          "recall": 0.5948142414860681,
+          "tpr": 0.5948142414860681,
+          "specificity": 0.9531484257871065,
+          "tnr": 0.9531484257871065,
+          "fpr": 0.04685157421289355,
+          "fnr": 0.4051857585139319,
+          "f1_score": 0.7134733666009051,
+          "f1": 0.7134733666009051,
+          "balanced_accuracy": 0.7739813336365873,
+          "roc_auc": 0.8864656898524422,
+          "pr_auc": 0.840364208742274,
+          "auc_defined": true,
+          "zero_division_policy": "undefined ratios are reported as 0.0"
+        },
+        "method_aware_metrics": {
+          "threshold": null,
+          "threshold_scheme": "per_method_effective_thresholds",
+          "effective_threshold_values": [
+            0.5063294797404153,
+            0.5074613315569155
+          ],
+          "score_direction": "higher_is_more_anomalous",
+          "decision_rule": "predicted anomaly iff anomaly_score > effective_threshold (strict, per method)",
+          "positive_class": "anomaly",
+          "n_samples": 13172,
+          "n_actual_anomalies": 5168,
+          "n_actual_normals": 8004,
+          "tp": 3107,
+          "tn": 7623,
+          "fp": 381,
+          "fn": 2061,
+          "confusion_matrix": [
+            [
+              7623,
+              381
+            ],
+            [
+              2061,
+              3107
+            ]
+          ],
+          "confusion_matrix_labels": {
+            "rows": [
+              "normal",
+              "anomaly"
+            ],
+            "columns": [
+              "normal",
+              "anomaly"
+            ]
+          },
+          "accuracy": 0.8146067415730337,
+          "precision": 0.8907683486238532,
+          "recall": 0.6011996904024768,
+          "tpr": 0.6011996904024768,
+          "specificity": 0.9523988005997002,
+          "tnr": 0.9523988005997002,
+          "fpr": 0.04760119940029985,
+          "fnr": 0.3988003095975232,
+          "f1_score": 0.717883548983364,
+          "f1": 0.717883548983364,
+          "balanced_accuracy": 0.7767992455010885,
+          "roc_auc": 0.8864656898524422,
+          "pr_auc": 0.840364208742274,
+          "auc_defined": true,
+          "zero_division_policy": "undefined ratios are reported as 0.0"
+        },
+        "selected_scheme": "method_aware",
+        "selected_method_thresholds": {
+          "GET": 0.5063294797404153,
+          "POST": 0.5074613315569155
+        },
+        "selected_validation_metrics": {
+          "threshold": null,
+          "threshold_scheme": "per_method_effective_thresholds",
+          "effective_threshold_values": [
+            0.5063294797404153,
+            0.5074613315569155
+          ],
+          "score_direction": "higher_is_more_anomalous",
+          "decision_rule": "predicted anomaly iff anomaly_score > effective_threshold (strict, per method)",
+          "positive_class": "anomaly",
+          "n_samples": 13172,
+          "n_actual_anomalies": 5168,
+          "n_actual_normals": 8004,
+          "tp": 3107,
+          "tn": 7623,
+          "fp": 381,
+          "fn": 2061,
+          "confusion_matrix": [
+            [
+              7623,
+              381
+            ],
+            [
+              2061,
+              3107
+            ]
+          ],
+          "confusion_matrix_labels": {
+            "rows": [
+              "normal",
+              "anomaly"
+            ],
+            "columns": [
+              "normal",
+              "anomaly"
+            ]
+          },
+          "accuracy": 0.8146067415730337,
+          "precision": 0.8907683486238532,
+          "recall": 0.6011996904024768,
+          "tpr": 0.6011996904024768,
+          "specificity": 0.9523988005997002,
+          "tnr": 0.9523988005997002,
+          "fpr": 0.04760119940029985,
+          "fnr": 0.3988003095975232,
+          "f1_score": 0.717883548983364,
+          "f1": 0.717883548983364,
+          "balanced_accuracy": 0.7767992455010885,
+          "roc_auc": 0.8864656898524422,
+          "pr_auc": 0.840364208742274,
+          "auc_defined": true,
+          "zero_division_policy": "undefined ratios are reported as 0.0"
+        }
+      },
+      "validation_metrics_global": {
+        "threshold": 0.5074613315569155,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 13172,
+        "n_actual_anomalies": 5168,
+        "n_actual_normals": 8004,
+        "tp": 3074,
+        "tn": 7629,
+        "fp": 375,
+        "fn": 2094,
+        "confusion_matrix": [
+          [
+            7629,
+            375
+          ],
+          [
+            2094,
+            3074
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.8125569389614333,
+        "precision": 0.8912728327051319,
+        "recall": 0.5948142414860681,
+        "tpr": 0.5948142414860681,
+        "specificity": 0.9531484257871065,
+        "tnr": 0.9531484257871065,
+        "fpr": 0.04685157421289355,
+        "fnr": 0.4051857585139319,
+        "f1_score": 0.7134733666009051,
+        "f1": 0.7134733666009051,
+        "balanced_accuracy": 0.7739813336365873,
+        "roc_auc": 0.8864656898524422,
+        "pr_auc": 0.840364208742274,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      },
+      "validation_metrics_effective": {
+        "threshold": null,
+        "threshold_scheme": "per_method_effective_thresholds",
+        "effective_threshold_values": [
+          0.5063294797404153,
+          0.5074613315569155
+        ],
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > effective_threshold (strict, per method)",
+        "positive_class": "anomaly",
+        "n_samples": 13172,
+        "n_actual_anomalies": 5168,
+        "n_actual_normals": 8004,
+        "tp": 3107,
+        "tn": 7623,
+        "fp": 381,
+        "fn": 2061,
+        "confusion_matrix": [
+          [
+            7623,
+            381
+          ],
+          [
+            2061,
+            3107
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.8146067415730337,
+        "precision": 0.8907683486238532,
+        "recall": 0.6011996904024768,
+        "tpr": 0.6011996904024768,
+        "specificity": 0.9523988005997002,
+        "tnr": 0.9523988005997002,
+        "fpr": 0.04760119940029985,
+        "fnr": 0.3988003095975232,
+        "f1_score": 0.717883548983364,
+        "f1": 0.717883548983364,
+        "balanced_accuracy": 0.7767992455010885,
+        "roc_auc": 0.8864656898524422,
+        "pr_auc": 0.840364208742274,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      },
+      "artifact": {
+        "file": "isolation_forest_extended.joblib",
+        "sha256": "bf205b5b10f8e4eb0efeecfe896c85e972c620ec1c115298949f95a090e33d1f",
+        "size_bytes": 2912438,
+        "compression": "joblib compress=3"
+      },
+      "artifact_path": "models/isolation_forest_extended.joblib",
+      "metadata_path": "models/model_metadata_extended.json",
+      "parity_check": {
+        "records_checked": 13172,
+        "max_abs_score_diff": 0.0,
+        "max_abs_threshold_diff": 0.0,
+        "decision_agreement": true,
+        "scores_match_within_1e-9": true,
+        "thresholds_match_within_1e-9": true
+      },
+      "metadata_sha256": "27b663999d9104af724f003c69f253e90ef464dae584650f0bc1449d1fc15397"
+    }
+  }
+}

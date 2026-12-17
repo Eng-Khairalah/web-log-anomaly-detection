@@ -1,0 +1,2916 @@
+{
+  "generated_at_utc": "2026-12-16T16:16:38+00:00",
+  "model_version": "1.0.0",
+  "profile": "core-http-v1",
+  "feature_schema_version": "1.0",
+  "split_seed": 42,
+  "random_state": 42,
+  "target_fpr": 0.05,
+  "threshold_policy": "maximize_validation_f1_subject_to_fpr_budget",
+  "selection_metric": "validation_pr_auc (tie-break: validation_roc_auc)",
+  "grid": {
+    "n_estimators": [
+      100,
+      200,
+      300
+    ],
+    "max_samples": [
+      "auto",
+      0.5,
+      0.75,
+      1.0
+    ],
+    "max_features": [
+      0.5,
+      0.75,
+      1.0
+    ]
+  },
+  "candidates_evaluated": 36,
+  "total_search_seconds": 96.4496,
+  "best_candidate_index": 6,
+  "best_hyperparameters": {
+    "n_estimators": 100,
+    "max_samples": 0.75,
+    "max_features": 0.5,
+    "contamination": "auto",
+    "bootstrap": false,
+    "random_state": 42
+  },
+  "best_threshold": 0.5384403345598547,
+  "best_threshold_calibration": {
+    "policy": "maximize_validation_f1_subject_to_fpr_budget",
+    "target_fpr": 0.05,
+    "threshold": 0.5384403345598547,
+    "decision_rule": "anomaly iff score > threshold (strict)",
+    "validation_normal_rows": 9009,
+    "validation_anomalous_rows": 10095,
+    "validation_tp": 2770,
+    "validation_fp": 228,
+    "validation_fn": 7325,
+    "validation_tn": 8781,
+    "validation_precision": 0.923949299533022,
+    "validation_recall": 0.2743932639920753,
+    "validation_fpr": 0.025308025308025308,
+    "validation_f1_score": 0.42312686168181474,
+    "candidates_considered": 3282
+  },
+  "best_validation_metrics": {
+    "threshold": 0.5384403345598547,
+    "score_direction": "higher_is_more_anomalous",
+    "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+    "positive_class": "anomaly",
+    "n_samples": 19104,
+    "n_actual_anomalies": 10095,
+    "n_actual_normals": 9009,
+    "tp": 2770,
+    "tn": 8781,
+    "fp": 228,
+    "fn": 7325,
+    "confusion_matrix": [
+      [
+        8781,
+        228
+      ],
+      [
+        7325,
+        2770
+      ]
+    ],
+    "confusion_matrix_labels": {
+      "rows": [
+        "normal",
+        "anomaly"
+      ],
+      "columns": [
+        "normal",
+        "anomaly"
+      ]
+    },
+    "accuracy": 0.6046377721943048,
+    "precision": 0.923949299533022,
+    "recall": 0.2743932639920753,
+    "tpr": 0.2743932639920753,
+    "specificity": 0.9746919746919747,
+    "tnr": 0.9746919746919747,
+    "fpr": 0.025308025308025308,
+    "fnr": 0.7256067360079247,
+    "f1_score": 0.42312686168181474,
+    "f1": 0.42312686168181474,
+    "balanced_accuracy": 0.6245426193420249,
+    "roc_auc": 0.7536802144528741,
+    "pr_auc": 0.7836081819780947,
+    "auc_defined": true,
+    "zero_division_policy": "undefined ratios are reported as 0.0"
+  },
+  "candidates": [
+    {
+      "candidate_index": 0,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": "auto",
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.1777,
+      "threshold": 0.6063798826722037,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.6063798826722037,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2331,
+        "validation_fp": 450,
+        "validation_fn": 7764,
+        "validation_tn": 8559,
+        "validation_precision": 0.8381877022653722,
+        "validation_recall": 0.23090638930163448,
+        "validation_fpr": 0.04995004995004995,
+        "validation_f1_score": 0.36206896551724144,
+        "candidates_considered": 3160
+      },
+      "validation_metrics": {
+        "threshold": 0.6063798826722037,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2331,
+        "tn": 8559,
+        "fp": 450,
+        "fn": 7764,
+        "confusion_matrix": [
+          [
+            8559,
+            450
+          ],
+          [
+            7764,
+            2331
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.570037688442211,
+        "precision": 0.8381877022653722,
+        "recall": 0.23090638930163448,
+        "tpr": 0.23090638930163448,
+        "specificity": 0.9500499500499501,
+        "tnr": 0.9500499500499501,
+        "fpr": 0.04995004995004995,
+        "fnr": 0.7690936106983656,
+        "f1_score": 0.36206896551724144,
+        "f1": 0.36206896551724144,
+        "balanced_accuracy": 0.5904781696757923,
+        "roc_auc": 0.7339215734460904,
+        "pr_auc": 0.7525165424038992,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 1,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": "auto",
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.9697,
+      "threshold": 0.6160015787894986,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.6160015787894986,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2223,
+        "validation_fp": 450,
+        "validation_fn": 7872,
+        "validation_tn": 8559,
+        "validation_precision": 0.8316498316498316,
+        "validation_recall": 0.2202080237741456,
+        "validation_fpr": 0.04995004995004995,
+        "validation_f1_score": 0.3482142857142857,
+        "candidates_considered": 3133
+      },
+      "validation_metrics": {
+        "threshold": 0.6160015787894986,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2223,
+        "tn": 8559,
+        "fp": 450,
+        "fn": 7872,
+        "confusion_matrix": [
+          [
+            8559,
+            450
+          ],
+          [
+            7872,
+            2223
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5643844221105527,
+        "precision": 0.8316498316498316,
+        "recall": 0.2202080237741456,
+        "tpr": 0.2202080237741456,
+        "specificity": 0.9500499500499501,
+        "tnr": 0.9500499500499501,
+        "fpr": 0.04995004995004995,
+        "fnr": 0.7797919762258544,
+        "f1_score": 0.3482142857142857,
+        "f1": 0.3482142857142857,
+        "balanced_accuracy": 0.5851289869120478,
+        "roc_auc": 0.7330909143687747,
+        "pr_auc": 0.751120463433417,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 2,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": "auto",
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.8405,
+      "threshold": 0.6082391833699966,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.6082391833699966,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2425,
+        "validation_fp": 449,
+        "validation_fn": 7670,
+        "validation_tn": 8560,
+        "validation_precision": 0.8437717466945024,
+        "validation_recall": 0.24021792966815256,
+        "validation_fpr": 0.04983904983904984,
+        "validation_f1_score": 0.37396869457938164,
+        "candidates_considered": 3173
+      },
+      "validation_metrics": {
+        "threshold": 0.6082391833699966,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2425,
+        "tn": 8560,
+        "fp": 449,
+        "fn": 7670,
+        "confusion_matrix": [
+          [
+            8560,
+            449
+          ],
+          [
+            7670,
+            2425
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5750104690117253,
+        "precision": 0.8437717466945024,
+        "recall": 0.24021792966815256,
+        "tpr": 0.24021792966815256,
+        "specificity": 0.9501609501609501,
+        "tnr": 0.9501609501609501,
+        "fpr": 0.04983904983904984,
+        "fnr": 0.7597820703318474,
+        "f1_score": 0.37396869457938164,
+        "f1": 0.37396869457938164,
+        "balanced_accuracy": 0.5951894399145513,
+        "roc_auc": 0.6998602410192307,
+        "pr_auc": 0.7374613830928698,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 3,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.5,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.8118,
+      "threshold": 0.5398756843856315,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5398756843856315,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2852,
+        "validation_fp": 256,
+        "validation_fn": 7243,
+        "validation_tn": 8753,
+        "validation_precision": 0.9176319176319176,
+        "validation_recall": 0.28251609707776126,
+        "validation_fpr": 0.028416028416028416,
+        "validation_f1_score": 0.43202302507005985,
+        "candidates_considered": 3334
+      },
+      "validation_metrics": {
+        "threshold": 0.5398756843856315,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2852,
+        "tn": 8753,
+        "fp": 256,
+        "fn": 7243,
+        "confusion_matrix": [
+          [
+            8753,
+            256
+          ],
+          [
+            7243,
+            2852
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.607464405360134,
+        "precision": 0.9176319176319176,
+        "recall": 0.28251609707776126,
+        "tpr": 0.28251609707776126,
+        "specificity": 0.9715839715839716,
+        "tnr": 0.9715839715839716,
+        "fpr": 0.028416028416028416,
+        "fnr": 0.7174839029222387,
+        "f1_score": 0.43202302507005985,
+        "f1": 0.43202302507005985,
+        "balanced_accuracy": 0.6270500343308665,
+        "roc_auc": 0.749019408306184,
+        "pr_auc": 0.7794645228528096,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 4,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.5,
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.8786,
+      "threshold": 0.5451987189023996,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5451987189023996,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2717,
+        "validation_fp": 211,
+        "validation_fn": 7378,
+        "validation_tn": 8798,
+        "validation_precision": 0.9279371584699454,
+        "validation_recall": 0.2691431401684002,
+        "validation_fpr": 0.02342102342102342,
+        "validation_f1_score": 0.4172617676418644,
+        "candidates_considered": 3240
+      },
+      "validation_metrics": {
+        "threshold": 0.5451987189023996,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2717,
+        "tn": 8798,
+        "fp": 211,
+        "fn": 7378,
+        "confusion_matrix": [
+          [
+            8798,
+            211
+          ],
+          [
+            7378,
+            2717
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6027533500837521,
+        "precision": 0.9279371584699454,
+        "recall": 0.2691431401684002,
+        "tpr": 0.2691431401684002,
+        "specificity": 0.9765789765789766,
+        "tnr": 0.9765789765789766,
+        "fpr": 0.02342102342102342,
+        "fnr": 0.7308568598315998,
+        "f1_score": 0.4172617676418644,
+        "f1": 0.4172617676418644,
+        "balanced_accuracy": 0.6228610583736884,
+        "roc_auc": 0.7469209069506246,
+        "pr_auc": 0.778451306565473,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 5,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.5,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.762,
+      "threshold": 0.536774685945315,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.536774685945315,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2762,
+        "validation_fp": 236,
+        "validation_fn": 7333,
+        "validation_tn": 8773,
+        "validation_precision": 0.9212808539026017,
+        "validation_recall": 0.2736007924715206,
+        "validation_fpr": 0.026196026196026196,
+        "validation_f1_score": 0.4219048346444665,
+        "candidates_considered": 3264
+      },
+      "validation_metrics": {
+        "threshold": 0.536774685945315,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2762,
+        "tn": 8773,
+        "fp": 236,
+        "fn": 7333,
+        "confusion_matrix": [
+          [
+            8773,
+            236
+          ],
+          [
+            7333,
+            2762
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6038002512562815,
+        "precision": 0.9212808539026017,
+        "recall": 0.2736007924715206,
+        "tpr": 0.2736007924715206,
+        "specificity": 0.9738039738039738,
+        "tnr": 0.9738039738039738,
+        "fpr": 0.026196026196026196,
+        "fnr": 0.7263992075284794,
+        "f1_score": 0.4219048346444665,
+        "f1": 0.4219048346444665,
+        "balanced_accuracy": 0.6237023831377472,
+        "roc_auc": 0.6989525196063087,
+        "pr_auc": 0.7525748477368079,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 6,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.9182,
+      "threshold": 0.5384403345598547,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5384403345598547,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2770,
+        "validation_fp": 228,
+        "validation_fn": 7325,
+        "validation_tn": 8781,
+        "validation_precision": 0.923949299533022,
+        "validation_recall": 0.2743932639920753,
+        "validation_fpr": 0.025308025308025308,
+        "validation_f1_score": 0.42312686168181474,
+        "candidates_considered": 3282
+      },
+      "validation_metrics": {
+        "threshold": 0.5384403345598547,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2770,
+        "tn": 8781,
+        "fp": 228,
+        "fn": 7325,
+        "confusion_matrix": [
+          [
+            8781,
+            228
+          ],
+          [
+            7325,
+            2770
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6046377721943048,
+        "precision": 0.923949299533022,
+        "recall": 0.2743932639920753,
+        "tpr": 0.2743932639920753,
+        "specificity": 0.9746919746919747,
+        "tnr": 0.9746919746919747,
+        "fpr": 0.025308025308025308,
+        "fnr": 0.7256067360079247,
+        "f1_score": 0.42312686168181474,
+        "f1": 0.42312686168181474,
+        "balanced_accuracy": 0.6245426193420249,
+        "roc_auc": 0.7536802144528741,
+        "pr_auc": 0.7836081819780947,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 7,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.895,
+      "threshold": 0.5455635558301523,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5455635558301523,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2654,
+        "validation_fp": 196,
+        "validation_fn": 7441,
+        "validation_tn": 8813,
+        "validation_precision": 0.9312280701754386,
+        "validation_recall": 0.2629024269440317,
+        "validation_fpr": 0.021756021756021756,
+        "validation_f1_score": 0.4100424874468907,
+        "candidates_considered": 3257
+      },
+      "validation_metrics": {
+        "threshold": 0.5455635558301523,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2654,
+        "tn": 8813,
+        "fp": 196,
+        "fn": 7441,
+        "confusion_matrix": [
+          [
+            8813,
+            196
+          ],
+          [
+            7441,
+            2654
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6002407872696818,
+        "precision": 0.9312280701754386,
+        "recall": 0.2629024269440317,
+        "tpr": 0.2629024269440317,
+        "specificity": 0.9782439782439782,
+        "tnr": 0.9782439782439782,
+        "fpr": 0.021756021756021756,
+        "fnr": 0.7370975730559683,
+        "f1_score": 0.4100424874468907,
+        "f1": 0.4100424874468907,
+        "balanced_accuracy": 0.620573202594005,
+        "roc_auc": 0.7466711649475395,
+        "pr_auc": 0.776901694823647,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 8,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 0.75,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.8307,
+      "threshold": 0.5367217843477158,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5367217843477158,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2669,
+        "validation_fp": 210,
+        "validation_fn": 7426,
+        "validation_tn": 8799,
+        "validation_precision": 0.9270580062521709,
+        "validation_recall": 0.2643883110450718,
+        "validation_fpr": 0.023310023310023312,
+        "validation_f1_score": 0.41143826113765997,
+        "candidates_considered": 3253
+      },
+      "validation_metrics": {
+        "threshold": 0.5367217843477158,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2669,
+        "tn": 8799,
+        "fp": 210,
+        "fn": 7426,
+        "confusion_matrix": [
+          [
+            8799,
+            210
+          ],
+          [
+            7426,
+            2669
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6002931323283082,
+        "precision": 0.9270580062521709,
+        "recall": 0.2643883110450718,
+        "tpr": 0.2643883110450718,
+        "specificity": 0.9766899766899767,
+        "tnr": 0.9766899766899767,
+        "fpr": 0.023310023310023312,
+        "fnr": 0.7356116889549282,
+        "f1_score": 0.41143826113765997,
+        "f1": 0.41143826113765997,
+        "balanced_accuracy": 0.6205391438675243,
+        "roc_auc": 0.7078134621968203,
+        "pr_auc": 0.7578683289785781,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 9,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 1.0,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.7288,
+      "threshold": 0.5410726612868902,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5410726612868902,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2702,
+        "validation_fp": 194,
+        "validation_fn": 7393,
+        "validation_tn": 8815,
+        "validation_precision": 0.9330110497237569,
+        "validation_recall": 0.26765725606736007,
+        "validation_fpr": 0.021534021534021536,
+        "validation_f1_score": 0.41598029404972675,
+        "candidates_considered": 3273
+      },
+      "validation_metrics": {
+        "threshold": 0.5410726612868902,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2702,
+        "tn": 8815,
+        "fp": 194,
+        "fn": 7393,
+        "confusion_matrix": [
+          [
+            8815,
+            194
+          ],
+          [
+            7393,
+            2702
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.602858040201005,
+        "precision": 0.9330110497237569,
+        "recall": 0.26765725606736007,
+        "tpr": 0.26765725606736007,
+        "specificity": 0.9784659784659785,
+        "tnr": 0.9784659784659785,
+        "fpr": 0.021534021534021536,
+        "fnr": 0.7323427439326399,
+        "f1_score": 0.41598029404972675,
+        "f1": 0.41598029404972675,
+        "balanced_accuracy": 0.6230616172666693,
+        "roc_auc": 0.7524888022659196,
+        "pr_auc": 0.7825827486851136,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 10,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 1.0,
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.8751,
+      "threshold": 0.5419270816844782,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5419270816844782,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2626,
+        "validation_fp": 184,
+        "validation_fn": 7469,
+        "validation_tn": 8825,
+        "validation_precision": 0.9345195729537367,
+        "validation_recall": 0.26012877662209016,
+        "validation_fpr": 0.020424020424020424,
+        "validation_f1_score": 0.406974041069353,
+        "candidates_considered": 3246
+      },
+      "validation_metrics": {
+        "threshold": 0.5419270816844782,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2626,
+        "tn": 8825,
+        "fp": 184,
+        "fn": 7469,
+        "confusion_matrix": [
+          [
+            8825,
+            184
+          ],
+          [
+            7469,
+            2626
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5994032663316583,
+        "precision": 0.9345195729537367,
+        "recall": 0.26012877662209016,
+        "tpr": 0.26012877662209016,
+        "specificity": 0.9795759795759795,
+        "tnr": 0.9795759795759795,
+        "fpr": 0.020424020424020424,
+        "fnr": 0.7398712233779099,
+        "f1_score": 0.406974041069353,
+        "f1": 0.406974041069353,
+        "balanced_accuracy": 0.6198523780990348,
+        "roc_auc": 0.7482526004071324,
+        "pr_auc": 0.7796028824519992,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 11,
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_samples": 1.0,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.8245,
+      "threshold": 0.5330447918387995,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5330447918387995,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2649,
+        "validation_fp": 201,
+        "validation_fn": 7446,
+        "validation_tn": 8808,
+        "validation_precision": 0.9294736842105263,
+        "validation_recall": 0.262407132243685,
+        "validation_fpr": 0.022311022311022312,
+        "validation_f1_score": 0.4092699884125145,
+        "candidates_considered": 3262
+      },
+      "validation_metrics": {
+        "threshold": 0.5330447918387995,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2649,
+        "tn": 8808,
+        "fp": 201,
+        "fn": 7446,
+        "confusion_matrix": [
+          [
+            8808,
+            201
+          ],
+          [
+            7446,
+            2649
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5997173366834171,
+        "precision": 0.9294736842105263,
+        "recall": 0.262407132243685,
+        "tpr": 0.262407132243685,
+        "specificity": 0.9776889776889777,
+        "tnr": 0.9776889776889777,
+        "fpr": 0.022311022311022312,
+        "fnr": 0.737592867756315,
+        "f1_score": 0.4092699884125145,
+        "f1": 0.4092699884125145,
+        "balanced_accuracy": 0.6200480549663313,
+        "roc_auc": 0.6943837132544414,
+        "pr_auc": 0.7484341465838922,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 12,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": "auto",
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.5423,
+      "threshold": 0.6085821367847514,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.6085821367847514,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2269,
+        "validation_fp": 449,
+        "validation_fn": 7826,
+        "validation_tn": 8560,
+        "validation_precision": 0.8348050036791759,
+        "validation_recall": 0.22476473501733532,
+        "validation_fpr": 0.04983904983904984,
+        "validation_f1_score": 0.35417154452509164,
+        "candidates_considered": 3340
+      },
+      "validation_metrics": {
+        "threshold": 0.6085821367847514,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2269,
+        "tn": 8560,
+        "fp": 449,
+        "fn": 7826,
+        "confusion_matrix": [
+          [
+            8560,
+            449
+          ],
+          [
+            7826,
+            2269
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5668446398659966,
+        "precision": 0.8348050036791759,
+        "recall": 0.22476473501733532,
+        "tpr": 0.22476473501733532,
+        "specificity": 0.9501609501609501,
+        "tnr": 0.9501609501609501,
+        "fpr": 0.04983904983904984,
+        "fnr": 0.7752352649826647,
+        "f1_score": 0.35417154452509164,
+        "f1": 0.35417154452509164,
+        "balanced_accuracy": 0.5874628425891427,
+        "roc_auc": 0.7025062989401771,
+        "pr_auc": 0.7400488362255091,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 13,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": "auto",
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.5452,
+      "threshold": 0.6120987707918544,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.6120987707918544,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2261,
+        "validation_fp": 446,
+        "validation_fn": 7834,
+        "validation_tn": 8563,
+        "validation_precision": 0.8352419652752124,
+        "validation_recall": 0.2239722634967806,
+        "validation_fpr": 0.049506049506049504,
+        "validation_f1_score": 0.3532260584283706,
+        "candidates_considered": 3334
+      },
+      "validation_metrics": {
+        "threshold": 0.6120987707918544,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2261,
+        "tn": 8563,
+        "fp": 446,
+        "fn": 7834,
+        "confusion_matrix": [
+          [
+            8563,
+            446
+          ],
+          [
+            7834,
+            2261
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5665829145728644,
+        "precision": 0.8352419652752124,
+        "recall": 0.2239722634967806,
+        "tpr": 0.2239722634967806,
+        "specificity": 0.9504939504939505,
+        "tnr": 0.9504939504939505,
+        "fpr": 0.049506049506049504,
+        "fnr": 0.7760277365032194,
+        "f1_score": 0.3532260584283706,
+        "f1": 0.3532260584283706,
+        "balanced_accuracy": 0.5872331069953656,
+        "roc_auc": 0.7346255417577855,
+        "pr_auc": 0.7559405173985552,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 14,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": "auto",
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.3777,
+      "threshold": 0.6030880764058394,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.6030880764058394,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2379,
+        "validation_fp": 450,
+        "validation_fn": 7716,
+        "validation_tn": 8559,
+        "validation_precision": 0.8409331919406151,
+        "validation_recall": 0.23566121842496285,
+        "validation_fpr": 0.04995004995004995,
+        "validation_f1_score": 0.3681522748375116,
+        "candidates_considered": 3320
+      },
+      "validation_metrics": {
+        "threshold": 0.6030880764058394,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2379,
+        "tn": 8559,
+        "fp": 450,
+        "fn": 7716,
+        "confusion_matrix": [
+          [
+            8559,
+            450
+          ],
+          [
+            7716,
+            2379
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5725502512562815,
+        "precision": 0.8409331919406151,
+        "recall": 0.23566121842496285,
+        "tpr": 0.23566121842496285,
+        "specificity": 0.9500499500499501,
+        "tnr": 0.9500499500499501,
+        "fpr": 0.04995004995004995,
+        "fnr": 0.7643387815750371,
+        "f1_score": 0.3681522748375116,
+        "f1": 0.3681522748375116,
+        "balanced_accuracy": 0.5928555842374564,
+        "roc_auc": 0.7061395101513972,
+        "pr_auc": 0.7387272079059588,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 15,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": 0.5,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.3796,
+      "threshold": 0.5312673356860977,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5312673356860977,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2900,
+        "validation_fp": 281,
+        "validation_fn": 7195,
+        "validation_tn": 8728,
+        "validation_precision": 0.9116629990569003,
+        "validation_recall": 0.2872709262010896,
+        "validation_fpr": 0.031191031191031192,
+        "validation_f1_score": 0.43687857788490503,
+        "candidates_considered": 3427
+      },
+      "validation_metrics": {
+        "threshold": 0.5312673356860977,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2900,
+        "tn": 8728,
+        "fp": 281,
+        "fn": 7195,
+        "confusion_matrix": [
+          [
+            8728,
+            281
+          ],
+          [
+            7195,
+            2900
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6086683417085427,
+        "precision": 0.9116629990569003,
+        "recall": 0.2872709262010896,
+        "tpr": 0.2872709262010896,
+        "specificity": 0.9688089688089688,
+        "tnr": 0.9688089688089688,
+        "fpr": 0.031191031191031192,
+        "fnr": 0.7127290737989104,
+        "f1_score": 0.43687857788490503,
+        "f1": 0.43687857788490503,
+        "balanced_accuracy": 0.6280399475050292,
+        "roc_auc": 0.7087581561578591,
+        "pr_auc": 0.7582264378883382,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 16,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": 0.5,
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.6434,
+      "threshold": 0.5414403629705613,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5414403629705613,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2743,
+        "validation_fp": 222,
+        "validation_fn": 7352,
+        "validation_tn": 8787,
+        "validation_precision": 0.9251264755480607,
+        "validation_recall": 0.27171867261020305,
+        "validation_fpr": 0.024642024642024644,
+        "validation_f1_score": 0.42006125574272585,
+        "candidates_considered": 3347
+      },
+      "validation_metrics": {
+        "threshold": 0.5414403629705613,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2743,
+        "tn": 8787,
+        "fp": 222,
+        "fn": 7352,
+        "confusion_matrix": [
+          [
+            8787,
+            222
+          ],
+          [
+            7352,
+            2743
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.603538525963149,
+        "precision": 0.9251264755480607,
+        "recall": 0.27171867261020305,
+        "tpr": 0.27171867261020305,
+        "specificity": 0.9753579753579753,
+        "tnr": 0.9753579753579753,
+        "fpr": 0.024642024642024644,
+        "fnr": 0.7282813273897969,
+        "f1_score": 0.42006125574272585,
+        "f1": 0.42006125574272585,
+        "balanced_accuracy": 0.6235383239840891,
+        "roc_auc": 0.7478327132116136,
+        "pr_auc": 0.7802488071805591,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 17,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": 0.5,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.5337,
+      "threshold": 0.5442288795880784,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5442288795880784,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2610,
+        "validation_fp": 176,
+        "validation_fn": 7485,
+        "validation_tn": 8833,
+        "validation_precision": 0.9368269921033741,
+        "validation_recall": 0.2585438335809807,
+        "validation_fpr": 0.019536019536019536,
+        "validation_f1_score": 0.4052480397484668,
+        "candidates_considered": 3364
+      },
+      "validation_metrics": {
+        "threshold": 0.5442288795880784,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2610,
+        "tn": 8833,
+        "fp": 176,
+        "fn": 7485,
+        "confusion_matrix": [
+          [
+            8833,
+            176
+          ],
+          [
+            7485,
+            2610
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5989845058626466,
+        "precision": 0.9368269921033741,
+        "recall": 0.2585438335809807,
+        "tpr": 0.2585438335809807,
+        "specificity": 0.9804639804639804,
+        "tnr": 0.9804639804639804,
+        "fpr": 0.019536019536019536,
+        "fnr": 0.7414561664190193,
+        "f1_score": 0.4052480397484668,
+        "f1": 0.4052480397484668,
+        "balanced_accuracy": 0.6195039070224806,
+        "roc_auc": 0.7058570123949024,
+        "pr_auc": 0.7512417048016515,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 18,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": 0.75,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.9135,
+      "threshold": 0.5310940406997506,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5310940406997506,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2804,
+        "validation_fp": 244,
+        "validation_fn": 7291,
+        "validation_tn": 8765,
+        "validation_precision": 0.9199475065616798,
+        "validation_recall": 0.2777612679544329,
+        "validation_fpr": 0.027084027084027084,
+        "validation_f1_score": 0.42669101422810624,
+        "candidates_considered": 3414
+      },
+      "validation_metrics": {
+        "threshold": 0.5310940406997506,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2804,
+        "tn": 8765,
+        "fp": 244,
+        "fn": 7291,
+        "confusion_matrix": [
+          [
+            8765,
+            244
+          ],
+          [
+            7291,
+            2804
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6055799832495813,
+        "precision": 0.9199475065616798,
+        "recall": 0.2777612679544329,
+        "tpr": 0.2777612679544329,
+        "specificity": 0.9729159729159729,
+        "tnr": 0.9729159729159729,
+        "fpr": 0.027084027084027084,
+        "fnr": 0.7222387320455671,
+        "f1_score": 0.42669101422810624,
+        "f1": 0.42669101422810624,
+        "balanced_accuracy": 0.6253386204352029,
+        "roc_auc": 0.7235501551994866,
+        "pr_auc": 0.768556994663951,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 19,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": 0.75,
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.7307,
+      "threshold": 0.540405065442914,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.540405065442914,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2697,
+        "validation_fp": 202,
+        "validation_fn": 7398,
+        "validation_tn": 8807,
+        "validation_precision": 0.9303208002759572,
+        "validation_recall": 0.26716196136701337,
+        "validation_fpr": 0.022422022422022424,
+        "validation_f1_score": 0.41511466830845,
+        "candidates_considered": 3353
+      },
+      "validation_metrics": {
+        "threshold": 0.540405065442914,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2697,
+        "tn": 8807,
+        "fp": 202,
+        "fn": 7398,
+        "confusion_matrix": [
+          [
+            8807,
+            202
+          ],
+          [
+            7398,
+            2697
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.602177554438861,
+        "precision": 0.9303208002759572,
+        "recall": 0.26716196136701337,
+        "tpr": 0.26716196136701337,
+        "specificity": 0.9775779775779776,
+        "tnr": 0.9775779775779776,
+        "fpr": 0.022422022422022424,
+        "fnr": 0.7328380386329866,
+        "f1_score": 0.41511466830845,
+        "f1": 0.41511466830845,
+        "balanced_accuracy": 0.6223699694724955,
+        "roc_auc": 0.7473981359568284,
+        "pr_auc": 0.7803551434861071,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 20,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": 0.75,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.9227,
+      "threshold": 0.5415607106622332,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5415607106622332,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2581,
+        "validation_fp": 164,
+        "validation_fn": 7514,
+        "validation_tn": 8845,
+        "validation_precision": 0.9402550091074682,
+        "validation_recall": 0.25567112431896977,
+        "validation_fpr": 0.018204018204018204,
+        "validation_f1_score": 0.40202492211838003,
+        "candidates_considered": 3366
+      },
+      "validation_metrics": {
+        "threshold": 0.5415607106622332,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2581,
+        "tn": 8845,
+        "fp": 164,
+        "fn": 7514,
+        "confusion_matrix": [
+          [
+            8845,
+            164
+          ],
+          [
+            7514,
+            2581
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5980946398659966,
+        "precision": 0.9402550091074682,
+        "recall": 0.25567112431896977,
+        "tpr": 0.25567112431896977,
+        "specificity": 0.9817959817959818,
+        "tnr": 0.9817959817959818,
+        "fpr": 0.018204018204018204,
+        "fnr": 0.7443288756810302,
+        "f1_score": 0.40202492211838003,
+        "f1": 0.40202492211838003,
+        "balanced_accuracy": 0.6187335530574758,
+        "roc_auc": 0.713372187220627,
+        "pr_auc": 0.7556805920268203,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 21,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": 1.0,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.4587,
+      "threshold": 0.5313291922002177,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5313291922002177,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2760,
+        "validation_fp": 230,
+        "validation_fn": 7335,
+        "validation_tn": 8779,
+        "validation_precision": 0.9230769230769231,
+        "validation_recall": 0.27340267459138184,
+        "validation_fpr": 0.025530025530025532,
+        "validation_f1_score": 0.4218570882690103,
+        "candidates_considered": 3398
+      },
+      "validation_metrics": {
+        "threshold": 0.5313291922002177,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2760,
+        "tn": 8779,
+        "fp": 230,
+        "fn": 7335,
+        "confusion_matrix": [
+          [
+            8779,
+            230
+          ],
+          [
+            7335,
+            2760
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6040096314907872,
+        "precision": 0.9230769230769231,
+        "recall": 0.27340267459138184,
+        "tpr": 0.27340267459138184,
+        "specificity": 0.9744699744699745,
+        "tnr": 0.9744699744699745,
+        "fpr": 0.025530025530025532,
+        "fnr": 0.7265973254086181,
+        "f1_score": 0.4218570882690103,
+        "f1": 0.4218570882690103,
+        "balanced_accuracy": 0.6239363245306782,
+        "roc_auc": 0.7151232510816464,
+        "pr_auc": 0.7632541456562353,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 22,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": 1.0,
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.4453,
+      "threshold": 0.5377136058434222,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5377136058434222,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2674,
+        "validation_fp": 195,
+        "validation_fn": 7421,
+        "validation_tn": 8814,
+        "validation_precision": 0.9320320669222726,
+        "validation_recall": 0.2648836057454185,
+        "validation_fpr": 0.021645021645021644,
+        "validation_f1_score": 0.4125269978401728,
+        "candidates_considered": 3354
+      },
+      "validation_metrics": {
+        "threshold": 0.5377136058434222,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2674,
+        "tn": 8814,
+        "fp": 195,
+        "fn": 7421,
+        "confusion_matrix": [
+          [
+            8814,
+            195
+          ],
+          [
+            7421,
+            2674
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6013400335008375,
+        "precision": 0.9320320669222726,
+        "recall": 0.2648836057454185,
+        "tpr": 0.2648836057454185,
+        "specificity": 0.9783549783549783,
+        "tnr": 0.9783549783549783,
+        "fpr": 0.021645021645021644,
+        "fnr": 0.7351163942545815,
+        "f1_score": 0.4125269978401728,
+        "f1": 0.4125269978401728,
+        "balanced_accuracy": 0.6216192920501984,
+        "roc_auc": 0.7472931174268469,
+        "pr_auc": 0.7812166847584197,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 23,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": 1.0,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.2315,
+      "threshold": 0.5389392728204275,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5389392728204275,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2458,
+        "validation_fp": 159,
+        "validation_fn": 7637,
+        "validation_tn": 8850,
+        "validation_precision": 0.9392434084829958,
+        "validation_recall": 0.2434868746904408,
+        "validation_fpr": 0.017649017649017648,
+        "validation_f1_score": 0.38672120830711143,
+        "candidates_considered": 3382
+      },
+      "validation_metrics": {
+        "threshold": 0.5389392728204275,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2458,
+        "tn": 8850,
+        "fp": 159,
+        "fn": 7637,
+        "confusion_matrix": [
+          [
+            8850,
+            159
+          ],
+          [
+            7637,
+            2458
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5919179229480737,
+        "precision": 0.9392434084829958,
+        "recall": 0.2434868746904408,
+        "tpr": 0.2434868746904408,
+        "specificity": 0.9823509823509824,
+        "tnr": 0.9823509823509824,
+        "fpr": 0.017649017649017648,
+        "fnr": 0.7565131253095592,
+        "f1_score": 0.38672120830711143,
+        "f1": 0.38672120830711143,
+        "balanced_accuracy": 0.6129189285207116,
+        "roc_auc": 0.712409570507639,
+        "pr_auc": 0.7533950146619621,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 24,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": "auto",
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 2.0371,
+      "threshold": 0.6068627967375623,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.6068627967375623,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2326,
+        "validation_fp": 450,
+        "validation_fn": 7769,
+        "validation_tn": 8559,
+        "validation_precision": 0.8378962536023055,
+        "validation_recall": 0.23041109460128775,
+        "validation_fpr": 0.04995004995004995,
+        "validation_f1_score": 0.36143267811358865,
+        "candidates_considered": 3384
+      },
+      "validation_metrics": {
+        "threshold": 0.6068627967375623,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2326,
+        "tn": 8559,
+        "fp": 450,
+        "fn": 7769,
+        "confusion_matrix": [
+          [
+            8559,
+            450
+          ],
+          [
+            7769,
+            2326
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5697759631490787,
+        "precision": 0.8378962536023055,
+        "recall": 0.23041109460128775,
+        "tpr": 0.23041109460128775,
+        "specificity": 0.9500499500499501,
+        "tnr": 0.9500499500499501,
+        "fpr": 0.04995004995004995,
+        "fnr": 0.7695889053987123,
+        "f1_score": 0.36143267811358865,
+        "f1": 0.36143267811358865,
+        "balanced_accuracy": 0.5902305223256189,
+        "roc_auc": 0.7087865796632513,
+        "pr_auc": 0.7446003302845623,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 25,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": "auto",
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 2.1612,
+      "threshold": 0.6088939472449647,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.6088939472449647,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2269,
+        "validation_fp": 450,
+        "validation_fn": 7826,
+        "validation_tn": 8559,
+        "validation_precision": 0.8344979771974991,
+        "validation_recall": 0.22476473501733532,
+        "validation_fpr": 0.04995004995004995,
+        "validation_f1_score": 0.35414390510379273,
+        "candidates_considered": 3394
+      },
+      "validation_metrics": {
+        "threshold": 0.6088939472449647,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2269,
+        "tn": 8559,
+        "fp": 450,
+        "fn": 7826,
+        "confusion_matrix": [
+          [
+            8559,
+            450
+          ],
+          [
+            7826,
+            2269
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5667922948073701,
+        "precision": 0.8344979771974991,
+        "recall": 0.22476473501733532,
+        "tpr": 0.22476473501733532,
+        "specificity": 0.9500499500499501,
+        "tnr": 0.9500499500499501,
+        "fpr": 0.04995004995004995,
+        "fnr": 0.7752352649826647,
+        "f1_score": 0.35414390510379273,
+        "f1": 0.35414390510379273,
+        "balanced_accuracy": 0.5874073425336427,
+        "roc_auc": 0.727380434215501,
+        "pr_auc": 0.7519579428451858,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 26,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": "auto",
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 2.1422,
+      "threshold": 0.6042740358574523,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.6042740358574523,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2318,
+        "validation_fp": 450,
+        "validation_fn": 7777,
+        "validation_tn": 8559,
+        "validation_precision": 0.8374277456647399,
+        "validation_recall": 0.22961862308073303,
+        "validation_fpr": 0.04995004995004995,
+        "validation_f1_score": 0.36041358936484486,
+        "candidates_considered": 3375
+      },
+      "validation_metrics": {
+        "threshold": 0.6042740358574523,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2318,
+        "tn": 8559,
+        "fp": 450,
+        "fn": 7777,
+        "confusion_matrix": [
+          [
+            8559,
+            450
+          ],
+          [
+            7777,
+            2318
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.569357202680067,
+        "precision": 0.8374277456647399,
+        "recall": 0.22961862308073303,
+        "tpr": 0.22961862308073303,
+        "specificity": 0.9500499500499501,
+        "tnr": 0.9500499500499501,
+        "fpr": 0.04995004995004995,
+        "fnr": 0.770381376919267,
+        "f1_score": 0.36041358936484486,
+        "f1": 0.36041358936484486,
+        "balanced_accuracy": 0.5898342865653415,
+        "roc_auc": 0.6968850916844974,
+        "pr_auc": 0.7335610358250364,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 27,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": 0.5,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.9905,
+      "threshold": 0.534796294153562,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.534796294153562,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2868,
+        "validation_fp": 268,
+        "validation_fn": 7227,
+        "validation_tn": 8741,
+        "validation_precision": 0.9145408163265306,
+        "validation_recall": 0.2841010401188707,
+        "validation_fpr": 0.029748029748029748,
+        "validation_f1_score": 0.43352732219786866,
+        "candidates_considered": 3444
+      },
+      "validation_metrics": {
+        "threshold": 0.534796294153562,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2868,
+        "tn": 8741,
+        "fp": 268,
+        "fn": 7227,
+        "confusion_matrix": [
+          [
+            8741,
+            268
+          ],
+          [
+            7227,
+            2868
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6076737855946399,
+        "precision": 0.9145408163265306,
+        "recall": 0.2841010401188707,
+        "tpr": 0.2841010401188707,
+        "specificity": 0.9702519702519703,
+        "tnr": 0.9702519702519703,
+        "fpr": 0.029748029748029748,
+        "fnr": 0.7158989598811293,
+        "f1_score": 0.43352732219786866,
+        "f1": 0.43352732219786866,
+        "balanced_accuracy": 0.6271765051854206,
+        "roc_auc": 0.7042679240301827,
+        "pr_auc": 0.7591559498178951,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 28,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": 0.5,
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 2.2063,
+      "threshold": 0.541488811053463,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.541488811053463,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2725,
+        "validation_fp": 220,
+        "validation_fn": 7370,
+        "validation_tn": 8789,
+        "validation_precision": 0.9252971137521222,
+        "validation_recall": 0.2699356116889549,
+        "validation_fpr": 0.02442002442002442,
+        "validation_f1_score": 0.4179447852760736,
+        "candidates_considered": 3404
+      },
+      "validation_metrics": {
+        "threshold": 0.541488811053463,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2725,
+        "tn": 8789,
+        "fp": 220,
+        "fn": 7370,
+        "confusion_matrix": [
+          [
+            8789,
+            220
+          ],
+          [
+            7370,
+            2725
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6027010050251256,
+        "precision": 0.9252971137521222,
+        "recall": 0.2699356116889549,
+        "tpr": 0.2699356116889549,
+        "specificity": 0.9755799755799756,
+        "tnr": 0.9755799755799756,
+        "fpr": 0.02442002442002442,
+        "fnr": 0.730064388311045,
+        "f1_score": 0.4179447852760736,
+        "f1": 0.4179447852760736,
+        "balanced_accuracy": 0.6227577936344653,
+        "roc_auc": 0.7409434822510603,
+        "pr_auc": 0.7754891509037531,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 29,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": 0.5,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.8408,
+      "threshold": 0.5422409117640195,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5422409117640195,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2626,
+        "validation_fp": 201,
+        "validation_fn": 7469,
+        "validation_tn": 8808,
+        "validation_precision": 0.9288998938804386,
+        "validation_recall": 0.26012877662209016,
+        "validation_fpr": 0.022311022311022312,
+        "validation_f1_score": 0.40643863179074446,
+        "candidates_considered": 3400
+      },
+      "validation_metrics": {
+        "threshold": 0.5422409117640195,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2626,
+        "tn": 8808,
+        "fp": 201,
+        "fn": 7469,
+        "confusion_matrix": [
+          [
+            8808,
+            201
+          ],
+          [
+            7469,
+            2626
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5985134003350083,
+        "precision": 0.9288998938804386,
+        "recall": 0.26012877662209016,
+        "tpr": 0.26012877662209016,
+        "specificity": 0.9776889776889777,
+        "tnr": 0.9776889776889777,
+        "fpr": 0.022311022311022312,
+        "fnr": 0.7398712233779099,
+        "f1_score": 0.40643863179074446,
+        "f1": 0.40643863179074446,
+        "balanced_accuracy": 0.6189088771555339,
+        "roc_auc": 0.6947105230909095,
+        "pr_auc": 0.747149344832186,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 30,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": 0.75,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 2.2209,
+      "threshold": 0.533782158495933,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.533782158495933,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2785,
+        "validation_fp": 235,
+        "validation_fn": 7310,
+        "validation_tn": 8774,
+        "validation_precision": 0.9221854304635762,
+        "validation_recall": 0.2758791480931154,
+        "validation_fpr": 0.026085026085026084,
+        "validation_f1_score": 0.42470453678993525,
+        "candidates_considered": 3442
+      },
+      "validation_metrics": {
+        "threshold": 0.533782158495933,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2785,
+        "tn": 8774,
+        "fp": 235,
+        "fn": 7310,
+        "confusion_matrix": [
+          [
+            8774,
+            235
+          ],
+          [
+            7310,
+            2785
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6050565326633166,
+        "precision": 0.9221854304635762,
+        "recall": 0.2758791480931154,
+        "tpr": 0.2758791480931154,
+        "specificity": 0.973914973914974,
+        "tnr": 0.973914973914974,
+        "fpr": 0.026085026085026084,
+        "fnr": 0.7241208519068846,
+        "f1_score": 0.42470453678993525,
+        "f1": 0.42470453678993525,
+        "balanced_accuracy": 0.6248970610040447,
+        "roc_auc": 0.712666679531464,
+        "pr_auc": 0.7644698583454905,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 31,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": 0.75,
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 2.1698,
+      "threshold": 0.5385482213837974,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5385482213837974,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2708,
+        "validation_fp": 209,
+        "validation_fn": 7387,
+        "validation_tn": 8800,
+        "validation_precision": 0.9283510455947892,
+        "validation_recall": 0.2682516097077761,
+        "validation_fpr": 0.0231990231990232,
+        "validation_f1_score": 0.4162311712265601,
+        "candidates_considered": 3399
+      },
+      "validation_metrics": {
+        "threshold": 0.5385482213837974,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2708,
+        "tn": 8800,
+        "fp": 209,
+        "fn": 7387,
+        "confusion_matrix": [
+          [
+            8800,
+            209
+          ],
+          [
+            7387,
+            2708
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6023869346733668,
+        "precision": 0.9283510455947892,
+        "recall": 0.2682516097077761,
+        "tpr": 0.2682516097077761,
+        "specificity": 0.9768009768009768,
+        "tnr": 0.9768009768009768,
+        "fpr": 0.0231990231990232,
+        "fnr": 0.7317483902922238,
+        "f1_score": 0.4162311712265601,
+        "f1": 0.4162311712265601,
+        "balanced_accuracy": 0.6225262932543765,
+        "roc_auc": 0.747262076979759,
+        "pr_auc": 0.7797551182242034,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 32,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": 0.75,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 2.4379,
+      "threshold": 0.539512557752163,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.539512557752163,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2613,
+        "validation_fp": 191,
+        "validation_fn": 7482,
+        "validation_tn": 8818,
+        "validation_precision": 0.93188302425107,
+        "validation_recall": 0.25884101040118873,
+        "validation_fpr": 0.0212010212010212,
+        "validation_f1_score": 0.40514768586712147,
+        "candidates_considered": 3402
+      },
+      "validation_metrics": {
+        "threshold": 0.539512557752163,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2613,
+        "tn": 8818,
+        "fp": 191,
+        "fn": 7482,
+        "confusion_matrix": [
+          [
+            8818,
+            191
+          ],
+          [
+            7482,
+            2613
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.5983563651591289,
+        "precision": 0.93188302425107,
+        "recall": 0.25884101040118873,
+        "tpr": 0.25884101040118873,
+        "specificity": 0.9787989787989788,
+        "tnr": 0.9787989787989788,
+        "fpr": 0.0212010212010212,
+        "fnr": 0.7411589895988113,
+        "f1_score": 0.40514768586712147,
+        "f1": 0.40514768586712147,
+        "balanced_accuracy": 0.6188199946000837,
+        "roc_auc": 0.7153966005377597,
+        "pr_auc": 0.7626759195228594,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 33,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": 1.0,
+        "max_features": 0.5,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.2305,
+      "threshold": 0.5341449900502471,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5341449900502471,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2707,
+        "validation_fp": 220,
+        "validation_fn": 7388,
+        "validation_tn": 8789,
+        "validation_precision": 0.9248377177997951,
+        "validation_recall": 0.2681525507677068,
+        "validation_fpr": 0.02442002442002442,
+        "validation_f1_score": 0.4157579480878513,
+        "candidates_considered": 3429
+      },
+      "validation_metrics": {
+        "threshold": 0.5341449900502471,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2707,
+        "tn": 8789,
+        "fp": 220,
+        "fn": 7388,
+        "confusion_matrix": [
+          [
+            8789,
+            220
+          ],
+          [
+            7388,
+            2707
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6017587939698492,
+        "precision": 0.9248377177997951,
+        "recall": 0.2681525507677068,
+        "tpr": 0.2681525507677068,
+        "specificity": 0.9755799755799756,
+        "tnr": 0.9755799755799756,
+        "fpr": 0.02442002442002442,
+        "fnr": 0.7318474492322932,
+        "f1_score": 0.4157579480878513,
+        "f1": 0.4157579480878513,
+        "balanced_accuracy": 0.6218662631738412,
+        "roc_auc": 0.704478719783326,
+        "pr_auc": 0.7593184383212428,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 34,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": 1.0,
+        "max_features": 0.75,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 0.9665,
+      "threshold": 0.537008558281254,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.537008558281254,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2678,
+        "validation_fp": 193,
+        "validation_fn": 7417,
+        "validation_tn": 8816,
+        "validation_precision": 0.932776036224312,
+        "validation_recall": 0.2652798415056959,
+        "validation_fpr": 0.021423021423021424,
+        "validation_f1_score": 0.41308036402899895,
+        "candidates_considered": 3396
+      },
+      "validation_metrics": {
+        "threshold": 0.537008558281254,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2678,
+        "tn": 8816,
+        "fp": 193,
+        "fn": 7417,
+        "confusion_matrix": [
+          [
+            8816,
+            193
+          ],
+          [
+            7417,
+            2678
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.6016541038525963,
+        "precision": 0.932776036224312,
+        "recall": 0.2652798415056959,
+        "tpr": 0.2652798415056959,
+        "specificity": 0.9785769785769786,
+        "tnr": 0.9785769785769786,
+        "fpr": 0.021423021423021424,
+        "fnr": 0.7347201584943042,
+        "f1_score": 0.41308036402899895,
+        "f1": 0.41308036402899895,
+        "balanced_accuracy": 0.6219284100413373,
+        "roc_auc": 0.7391875583554632,
+        "pr_auc": 0.774996492951256,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    },
+    {
+      "candidate_index": 35,
+      "hyperparameters": {
+        "n_estimators": 300,
+        "max_samples": 1.0,
+        "max_features": 1.0,
+        "contamination": "auto",
+        "bootstrap": false,
+        "random_state": 42
+      },
+      "fit_seconds": 1.887,
+      "threshold": 0.5371056617469663,
+      "threshold_calibration": {
+        "policy": "maximize_validation_f1_subject_to_fpr_budget",
+        "target_fpr": 0.05,
+        "threshold": 0.5371056617469663,
+        "decision_rule": "anomaly iff score > threshold (strict)",
+        "validation_normal_rows": 9009,
+        "validation_anomalous_rows": 10095,
+        "validation_tp": 2608,
+        "validation_fp": 173,
+        "validation_fn": 7487,
+        "validation_tn": 8836,
+        "validation_precision": 0.937792161093132,
+        "validation_recall": 0.258345715700842,
+        "validation_fpr": 0.019203019203019204,
+        "validation_f1_score": 0.40509474992233613,
+        "candidates_considered": 3408
+      },
+      "validation_metrics": {
+        "threshold": 0.5371056617469663,
+        "score_direction": "higher_is_more_anomalous",
+        "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+        "positive_class": "anomaly",
+        "n_samples": 19104,
+        "n_actual_anomalies": 10095,
+        "n_actual_normals": 9009,
+        "tp": 2608,
+        "tn": 8836,
+        "fp": 173,
+        "fn": 7487,
+        "confusion_matrix": [
+          [
+            8836,
+            173
+          ],
+          [
+            7487,
+            2608
+          ]
+        ],
+        "confusion_matrix_labels": {
+          "rows": [
+            "normal",
+            "anomaly"
+          ],
+          "columns": [
+            "normal",
+            "anomaly"
+          ]
+        },
+        "accuracy": 0.599036850921273,
+        "precision": 0.937792161093132,
+        "recall": 0.258345715700842,
+        "tpr": 0.258345715700842,
+        "specificity": 0.9807969807969807,
+        "tnr": 0.9807969807969807,
+        "fpr": 0.019203019203019204,
+        "fnr": 0.741654284299158,
+        "f1_score": 0.40509474992233613,
+        "f1": 0.40509474992233613,
+        "balanced_accuracy": 0.6195713482489114,
+        "roc_auc": 0.7121718576399112,
+        "pr_auc": 0.7559477795202789,
+        "auc_defined": true,
+        "zero_division_policy": "undefined ratios are reported as 0.0"
+      }
+    }
+  ]
+}

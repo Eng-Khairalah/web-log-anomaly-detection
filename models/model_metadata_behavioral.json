@@ -1,0 +1,412 @@
+{
+  "artifact_version": "1",
+  "model_version": "1.0.0-behavioral",
+  "profile": "behavioral-v1",
+  "feature_schema_version": "1.0",
+  "model_family": "IsolationForest",
+  "trained_at_utc": "2026-12-16T16:17:38+00:00",
+  "score_definition": "anomaly_score = -IsolationForest.score_samples(X); larger = more anomalous; is_anomaly = anomaly_score > threshold",
+  "threshold_direction": "greater_than",
+  "threshold": 0.5796683565499241,
+  "threshold_calibration": {
+    "policy": "maximize_validation_f1_subject_to_fpr_budget",
+    "target_fpr": 0.05,
+    "threshold": 0.5796683565499241,
+    "decision_rule": "anomaly iff score > threshold (strict)",
+    "validation_normal_rows": 450,
+    "validation_anomalous_rows": 900,
+    "validation_tp": 729,
+    "validation_fp": 22,
+    "validation_fn": 171,
+    "validation_tn": 428,
+    "validation_precision": 0.9707057256990679,
+    "validation_recall": 0.81,
+    "validation_fpr": 0.04888888888888889,
+    "validation_f1_score": 0.8831011508176863,
+    "candidates_considered": 901
+  },
+  "hyperparameters": {
+    "n_estimators": 200,
+    "max_samples": 1.0,
+    "max_features": 0.5,
+    "contamination": "auto",
+    "bootstrap": false,
+    "random_state": 42
+  },
+  "hyperparameter_selection": {
+    "selection_metric": "validation_pr_auc (tie-break: validation_roc_auc)",
+    "threshold_policy": "maximize_validation_f1_subject_to_fpr_budget",
+    "target_fpr": 0.05,
+    "grid": {
+      "n_estimators": [
+        100,
+        200,
+        300
+      ],
+      "max_samples": [
+        "auto",
+        0.5,
+        0.75,
+        1.0
+      ],
+      "max_features": [
+        0.5,
+        0.75,
+        1.0
+      ]
+    },
+    "candidates_evaluated": 36,
+    "best_candidate_index": 21,
+    "best_hyperparameters": {
+      "n_estimators": 200,
+      "max_samples": 1.0,
+      "max_features": 0.5,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42
+    },
+    "best_candidate_validation_metrics": {
+      "threshold": 0.5796683565499241,
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+      "positive_class": "anomaly",
+      "n_samples": 1350,
+      "n_actual_anomalies": 900,
+      "n_actual_normals": 450,
+      "tp": 729,
+      "tn": 428,
+      "fp": 22,
+      "fn": 171,
+      "confusion_matrix": [
+        [
+          428,
+          22
+        ],
+        [
+          171,
+          729
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.857037037037037,
+      "precision": 0.9707057256990679,
+      "recall": 0.81,
+      "tpr": 0.81,
+      "specificity": 0.9511111111111111,
+      "tnr": 0.9511111111111111,
+      "fpr": 0.04888888888888889,
+      "fnr": 0.19,
+      "f1_score": 0.8831011508176863,
+      "f1": 0.8831011508176863,
+      "balanced_accuracy": 0.8805555555555555,
+      "roc_auc": 0.9623012345679013,
+      "pr_auc": 0.9805660594328603,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    }
+  },
+  "training": {
+    "training_rows": 1500,
+    "training_normal_rows": 1500,
+    "training_anomalous_rows": 0,
+    "validation_normal_rows": 450,
+    "validation_anomalous_rows": 900,
+    "random_seed": 42,
+    "fixture_seed": 42,
+    "numeric_scaling": false,
+    "feature_extraction_seconds": 0.2503,
+    "hyperparameter_search_seconds": 57.1821,
+    "total_training_seconds": 58.7831
+  },
+  "data_source": {
+    "type": "synthetic_local_simulation",
+    "generator": "src/behavioral_data.py",
+    "generator_function": "generate_behavioral_dataset",
+    "generator_seed": 42,
+    "real_csic_data_used": false,
+    "network_access_used": false,
+    "fixtures": {
+      "behavioral_train.jsonl": {
+        "path": "data/fixtures/behavioral_train.jsonl",
+        "records": 1500,
+        "category_counts": {
+          "normal": 1500,
+          "sql_injection": 0,
+          "xss": 0,
+          "directory_scan": 0
+        },
+        "label_counts": {
+          "normal": 1500
+        },
+        "size_bytes": 360298,
+        "sha256": "926d2af69c10c7b1a9b04d516568431e2e3b0140537f3c634401fdd234ba09a3"
+      },
+      "behavioral_val.jsonl": {
+        "path": "data/fixtures/behavioral_val.jsonl",
+        "records": 1350,
+        "category_counts": {
+          "normal": 450,
+          "sql_injection": 300,
+          "xss": 300,
+          "directory_scan": 300
+        },
+        "label_counts": {
+          "anomaly": 900,
+          "normal": 450
+        },
+        "size_bytes": 339996,
+        "sha256": "9bbdc6c6dd047228b55985a4e03cd28d206b1475f16e58414e853ad19a015483"
+      },
+      "scenario_eval.jsonl": {
+        "path": "data/fixtures/scenario_eval.jsonl",
+        "records": 1250,
+        "category_counts": {
+          "normal": 500,
+          "sql_injection": 250,
+          "xss": 250,
+          "directory_scan": 250
+        },
+        "label_counts": {
+          "anomaly": 750,
+          "normal": 500
+        },
+        "size_bytes": 311462,
+        "sha256": "7da38c23a6375ddd1d3c0d29c5eae1fec1cbf1514087a0275eadb3696502c29d"
+      }
+    },
+    "note": "Bu model ve metrikleri tamamen sentetiktir; CSIC 2010 gerçek veri sonuçlarıyla asla karıştırılmaz. Sahada doğrulanmamıştır."
+  },
+  "dataset": {
+    "name": "Synthetic behavioral local simulation",
+    "real_csic_data_used": false,
+    "fixture_files": {
+      "behavioral_train.jsonl": {
+        "path": "data/fixtures/behavioral_train.jsonl",
+        "records": 1500,
+        "category_counts": {
+          "normal": 1500,
+          "sql_injection": 0,
+          "xss": 0,
+          "directory_scan": 0
+        },
+        "label_counts": {
+          "normal": 1500
+        },
+        "size_bytes": 360298,
+        "sha256": "926d2af69c10c7b1a9b04d516568431e2e3b0140537f3c634401fdd234ba09a3"
+      },
+      "behavioral_val.jsonl": {
+        "path": "data/fixtures/behavioral_val.jsonl",
+        "records": 1350,
+        "category_counts": {
+          "normal": 450,
+          "sql_injection": 300,
+          "xss": 300,
+          "directory_scan": 300
+        },
+        "label_counts": {
+          "anomaly": 900,
+          "normal": 450
+        },
+        "size_bytes": 339996,
+        "sha256": "9bbdc6c6dd047228b55985a4e03cd28d206b1475f16e58414e853ad19a015483"
+      },
+      "scenario_eval.jsonl": {
+        "path": "data/fixtures/scenario_eval.jsonl",
+        "records": 1250,
+        "category_counts": {
+          "normal": 500,
+          "sql_injection": 250,
+          "xss": 250,
+          "directory_scan": 250
+        },
+        "label_counts": {
+          "anomaly": 750,
+          "normal": 500
+        },
+        "size_bytes": 311462,
+        "sha256": "7da38c23a6375ddd1d3c0d29c5eae1fec1cbf1514087a0275eadb3696502c29d"
+      }
+    }
+  },
+  "feature_columns": [
+    "method",
+    "url_length",
+    "path_length",
+    "query_length",
+    "path_segment_count",
+    "max_path_segment_length",
+    "query_param_count",
+    "max_param_value_length",
+    "encoded_char_count",
+    "encoded_char_ratio",
+    "special_char_count",
+    "special_char_ratio",
+    "digit_count",
+    "digit_ratio",
+    "unique_char_count",
+    "status_code",
+    "request_rate",
+    "failed_request_ratio"
+  ],
+  "categorical_features": [
+    "method"
+  ],
+  "numeric_features": [
+    "url_length",
+    "path_length",
+    "query_length",
+    "path_segment_count",
+    "max_path_segment_length",
+    "query_param_count",
+    "max_param_value_length",
+    "encoded_char_count",
+    "encoded_char_ratio",
+    "special_char_count",
+    "special_char_ratio",
+    "digit_count",
+    "digit_ratio",
+    "unique_char_count",
+    "status_code",
+    "request_rate",
+    "failed_request_ratio"
+  ],
+  "preprocessor_output_features": [
+    "method_GET",
+    "method_POST",
+    "url_length",
+    "path_length",
+    "query_length",
+    "path_segment_count",
+    "max_path_segment_length",
+    "query_param_count",
+    "max_param_value_length",
+    "encoded_char_count",
+    "encoded_char_ratio",
+    "special_char_count",
+    "special_char_ratio",
+    "digit_count",
+    "digit_ratio",
+    "unique_char_count",
+    "status_code",
+    "request_rate",
+    "failed_request_ratio"
+  ],
+  "validation_metrics": {
+    "threshold": 0.5796683565499241,
+    "score_direction": "higher_is_more_anomalous",
+    "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+    "positive_class": "anomaly",
+    "n_samples": 1350,
+    "n_actual_anomalies": 900,
+    "n_actual_normals": 450,
+    "tp": 729,
+    "tn": 428,
+    "fp": 22,
+    "fn": 171,
+    "confusion_matrix": [
+      [
+        428,
+        22
+      ],
+      [
+        171,
+        729
+      ]
+    ],
+    "confusion_matrix_labels": {
+      "rows": [
+        "normal",
+        "anomaly"
+      ],
+      "columns": [
+        "normal",
+        "anomaly"
+      ]
+    },
+    "accuracy": 0.857037037037037,
+    "precision": 0.9707057256990679,
+    "recall": 0.81,
+    "tpr": 0.81,
+    "specificity": 0.9511111111111111,
+    "tnr": 0.9511111111111111,
+    "fpr": 0.04888888888888889,
+    "fnr": 0.19,
+    "f1_score": 0.8831011508176863,
+    "f1": 0.8831011508176863,
+    "balanced_accuracy": 0.8805555555555555,
+    "roc_auc": 0.9623012345679013,
+    "pr_auc": 0.9805660594328603,
+    "auc_defined": true,
+    "zero_division_policy": "undefined ratios are reported as 0.0"
+  },
+  "scaling_check": {
+    "production_uses_numeric_scaling": false,
+    "explanation": "Isolation Forest splits on per-feature thresholds and is invariant to monotone scaling; an otherwise identical StandardScaler pipeline is fit only to verify this empirically on validation scores.",
+    "standard_scaler_fit_seconds": 1.0624,
+    "max_abs_score_difference": 0.0,
+    "mean_abs_score_difference": 0.0,
+    "scores_equal_within_1e-12": true
+  },
+  "training_environment": {
+    "python": "3.13.5",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "joblib": "1.6.0"
+  },
+  "known_limitations": [
+    "Bu model yalnızca src/behavioral_data.py tarafından üretilen deterministik sentetik yerel simülasyon verisiyle eğitilmiştir; gerçek CSIC 2010 verisiyle eğitilmemiştir ve gerçek trafik üzerinde saha doğrulaması yapılmamıştır.",
+    "Sentetik veri üretimi kural tabanlıdır; model bu simülasyon dağılımının örüntülerini öğrenir, gerçek dünyadaki tüm davranışsal saldırıları temsil ettiği iddia edilemez.",
+    "Dizin tarama tespiti request_rate ve failed_request_ratio alanlarına dayanır; bu alanlar sağlanmadığında model eğitim medyanıyla doldurma yapar ve davranışsal hassasiyet azalır. Bu alanları Kişi 2'nin akış toplulaştırıcısı üretmelidir.",
+    "Anomali skoru bir olasılık değildir; eşik doğrulama setinde FPR <= 0.05 kısıtı altında F1 en büyüklemesiyle kalibre edilmiştir.",
+    "Bu modele ait hiçbir metrik CSIC 2010 gerçek veri sonuçlarıyla birleştirilmez veya karşılaştırmalı tek bir performans skoru olarak sunulmaz."
+  ],
+  "references": [
+    {
+      "key": "liu2008",
+      "citation": "Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2008). Isolation Forest. Proceedings of the 8th IEEE International Conference on Data Mining (ICDM), 413-422.",
+      "doi": "10.1109/ICDM.2008.17"
+    },
+    {
+      "key": "liu2012",
+      "citation": "Liu, F. T., Ting, K. M., & Zhou, Z.-H. (2012). Isolation-Based Anomaly Detection. ACM Transactions on Knowledge Discovery from Data, 6(1), Article 3.",
+      "doi": "10.1145/2133360.2133363"
+    },
+    {
+      "key": "csic2010",
+      "citation": "Torrano-Gimenez, C., Perez-Villegas, A., & Alvarez Maranon, G. (2010). HTTP Dataset CSIC 2010. Information Security Institute, Spanish National Research Council (CSIC). http://www.iec.csic.es/dataset/",
+      "url": "http://www.iec.csic.es/dataset/"
+    },
+    {
+      "key": "pedregosa2011",
+      "citation": "Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, 12, 2825-2830."
+    },
+    {
+      "key": "chandola2009",
+      "citation": "Chandola, V., Banerjee, A., & Kumar, V. (2009). Anomaly Detection: A Survey. ACM Computing Surveys, 41(3), Article 15.",
+      "doi": "10.1145/1541880.1541882"
+    }
+  ],
+  "artifact": {
+    "file": "isolation_forest_behavioral.joblib",
+    "sha256": "c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882",
+    "size_bytes": 4652573,
+    "compression": "joblib compress=3"
+  },
+  "reports": {
+    "validation_results_json": "reports/metrics/validation_results_behavioral.json",
+    "validation_results_csv": "reports/metrics/validation_results_behavioral.csv",
+    "scenario_eval_fixture": "data/fixtures/scenario_eval.jsonl"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "generated_at_utc": "2026-12-16T16:20:43+00:00",
+  "command": "python -m src.evaluate",
+  "timings_seconds": {
+    "load_and_core_evaluation_seconds": 22.0149,
+    "behavioral_scenario_evaluation_seconds": 1.3472,
+    "figure_generation_seconds": 13.0941,
+    "metrics_writing_seconds": 0.1484
+  },
+  "models": {
+    "core": {
+      "profile": "core-http-v1",
+      "model_version": "1.0.0",
+      "threshold": 0.5384403345598547,
+      "artifact_sha256": "e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29"
+    },
+    "behavioral": {
+      "profile": "behavioral-v1",
+      "model_version": "1.0.0-behavioral",
+      "threshold": 0.5796683565499241,
+      "artifact_sha256": "c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882"
+    }
+  },
+  "files": {
+    "real_csic2010_metrics": [
+      "reports/metrics/heldout_test_results.json",
+      "reports/metrics/heldout_test_summary.csv",
+      "reports/metrics/heldout_test_by_method.csv",
+      "reports/metrics/heldout_roc_curve.csv",
+      "reports/metrics/heldout_precision_recall_curve.csv"
+    ],
+    "synthetic_behavioral_metrics": [
+      "reports/metrics/scenario_eval_results.json",
+      "reports/metrics/scenario_eval_summary.csv",
+      "reports/metrics/scenario_eval_by_category.csv"
+    ],
+    "figures": [
+      "reports/figures/core_test_confusion_matrix.png",
+      "reports/figures/core_test_roc_curve.png",
+      "reports/figures/core_test_precision_recall_curve.png",
+      "reports/figures/core_test_score_distribution.png",
+      "reports/figures/core_test_method_breakdown.png",
+      "reports/figures/validation_score_threshold.png",
+      "reports/figures/validation_hyperparameter_search.png",
+      "reports/figures/behavioral_scenario_confusion_matrix.png",
+      "reports/figures/behavioral_scenario_category_rates.png"
+    ]
+  },
+  "separation_policy": "Gerçek CSIC 2010 (core-http-v1) ve sentetik (behavioral-v1) metrikleri ayrı dosyalarda tutulur; tek bir birleşik performans skoru olarak sunulmaz.",
+  "all_files_written": [
+    "reports/metrics/heldout_test_results.json",
+    "reports/metrics/heldout_test_summary.csv",
+    "reports/metrics/heldout_test_by_method.csv",
+    "reports/metrics/heldout_roc_curve.csv",
+    "reports/metrics/heldout_precision_recall_curve.csv",
+    "reports/metrics/scenario_eval_results.json",
+    "reports/metrics/scenario_eval_summary.csv",
+    "reports/metrics/scenario_eval_by_category.csv"
+  ]
+}

@@ -1,0 +1,447 @@
+{
+  "snapshot_id": "m10-baseline-core-http-v1",
+  "snapshot_version": "m11-baseline-v1",
+  "generated_at_utc": "2026-12-16T17:09:16+00:00",
+  "purpose": "Immutable read-only reference snapshot of the verified M0-M10 delivery before M11 optimization. Large artifacts and historical evaluation files are referenced, not copied or overwritten.",
+  "git": {
+    "branch": "feature/ml-pipeline",
+    "original_commit_sha": "edede099d9db47fc182e987b215793a7d97ab4a5",
+    "remote_branch_head": "edede099d9db47fc182e987b215793a7d97ab4a5",
+    "pull_request": "https://github.com/Eng-Khairalah/web-log-anomaly-detection/pull/1"
+  },
+  "primary_model": {
+    "profile": "core-http-v1",
+    "model_version": "1.0.0",
+    "feature_schema_version": "1.0",
+    "artifact_path": "models/isolation_forest.joblib",
+    "artifact_sha256": "e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29",
+    "artifact_size_bytes": 3242373,
+    "metadata_path": "models/model_metadata.json",
+    "threshold": 0.5384403345598547,
+    "score_definition": "anomaly_score = -IsolationForest.score_samples(X); larger = more anomalous; is_anomaly = anomaly_score > threshold",
+    "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+    "feature_columns": [
+      "method",
+      "url_length",
+      "path_length",
+      "query_length",
+      "path_segment_count",
+      "max_path_segment_length",
+      "query_param_count",
+      "max_param_value_length",
+      "encoded_char_count",
+      "encoded_char_ratio",
+      "special_char_count",
+      "special_char_ratio",
+      "digit_count",
+      "digit_ratio",
+      "unique_char_count"
+    ],
+    "hyperparameters": {
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.5,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42
+    },
+    "threshold_policy": "maximize_validation_f1_subject_to_fpr_budget",
+    "threshold_target_fpr": 0.05,
+    "validation_metrics_path": "reports/metrics/validation_results.json",
+    "validation_metrics": {
+      "threshold": 0.5384403345598547,
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+      "positive_class": "anomaly",
+      "n_samples": 19104,
+      "n_actual_anomalies": 10095,
+      "n_actual_normals": 9009,
+      "tp": 2770,
+      "tn": 8781,
+      "fp": 228,
+      "fn": 7325,
+      "confusion_matrix": [
+        [
+          8781,
+          228
+        ],
+        [
+          7325,
+          2770
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.6046377721943048,
+      "precision": 0.923949299533022,
+      "recall": 0.2743932639920753,
+      "tpr": 0.2743932639920753,
+      "specificity": 0.9746919746919747,
+      "tnr": 0.9746919746919747,
+      "fpr": 0.025308025308025308,
+      "fnr": 0.7256067360079247,
+      "f1_score": 0.42312686168181474,
+      "f1": 0.42312686168181474,
+      "balanced_accuracy": 0.6245426193420249,
+      "roc_auc": 0.7536802144528741,
+      "pr_auc": 0.7836081819780947,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    },
+    "official_test_metrics_path": "reports/metrics/heldout_test_results.json",
+    "official_test_metrics": {
+      "threshold": 0.5384403345598547,
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+      "positive_class": "anomaly",
+      "n_samples": 50970,
+      "n_actual_anomalies": 14970,
+      "n_actual_normals": 36000,
+      "tp": 3988,
+      "tn": 34904,
+      "fp": 1096,
+      "fn": 10982,
+      "confusion_matrix": [
+        [
+          34904,
+          1096
+        ],
+        [
+          10982,
+          3988
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.763037080635668,
+      "precision": 0.7844217151848938,
+      "recall": 0.2663994655978624,
+      "tpr": 0.2663994655978624,
+      "specificity": 0.9695555555555555,
+      "tnr": 0.9695555555555555,
+      "fpr": 0.030444444444444444,
+      "fnr": 0.7336005344021376,
+      "f1_score": 0.3977261394235564,
+      "f1": 0.3977261394235564,
+      "balanced_accuracy": 0.6179775105767089,
+      "roc_auc": 0.7721821652564387,
+      "pr_auc": 0.6201651931887788,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    },
+    "official_test_by_method": [
+      {
+        "method": "GET",
+        "n_normal": 28000,
+        "n_anomalous": 8978,
+        "tp": 3988,
+        "fp": 1096,
+        "fn": 4990,
+        "tn": 26904,
+        "anomaly_recall": 0.4441969258186679,
+        "normal_fpr": 0.039142857142857146,
+        "specificity": 0.9608571428571429,
+        "precision": 0.7844217151848938,
+        "f1_score": 0.5672023894182904,
+        "accuracy": 0.8354156525501649,
+        "balanced_accuracy": 0.7025270343379053,
+        "roc_auc": 0.868050017105305,
+        "pr_auc": 0.7234862372744357,
+        "recall_defined": true,
+        "fpr_defined": true
+      },
+      {
+        "method": "POST",
+        "n_normal": 8000,
+        "n_anomalous": 5754,
+        "tp": 0,
+        "fp": 0,
+        "fn": 5754,
+        "tn": 8000,
+        "anomaly_recall": 0.0,
+        "normal_fpr": 0.0,
+        "specificity": 1.0,
+        "precision": null,
+        "f1_score": null,
+        "accuracy": 0.5816489748436818,
+        "balanced_accuracy": 0.5,
+        "roc_auc": 0.5121437261035802,
+        "pr_auc": 0.420305148651658,
+        "recall_defined": true,
+        "fpr_defined": true
+      },
+      {
+        "method": "PUT",
+        "n_normal": 0,
+        "n_anomalous": 238,
+        "tp": 0,
+        "fp": 0,
+        "fn": 238,
+        "tn": 0,
+        "anomaly_recall": 0.0,
+        "normal_fpr": null,
+        "specificity": null,
+        "precision": null,
+        "f1_score": null,
+        "accuracy": 0.0,
+        "balanced_accuracy": null,
+        "roc_auc": null,
+        "pr_auc": null,
+        "recall_defined": true,
+        "fpr_defined": false
+      }
+    ],
+    "official_test_evaluation_generated_at_utc": "2026-12-16T16:20:29+00:00",
+    "official_test_status": "already observed during M10; descriptive benchmark only in M11, not a new independent confirmation",
+    "training_rows": 26991,
+    "trained_at_utc": "2026-12-16T16:16:38+00:00"
+  },
+  "supplementary_synthetic_model": {
+    "profile": "behavioral-v1",
+    "model_version": "1.0.0-behavioral",
+    "data_source": "synthetic_local_simulation",
+    "artifact_path": "models/isolation_forest_behavioral.joblib",
+    "artifact_sha256": "c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882",
+    "artifact_size_bytes": 4652573,
+    "metadata_path": "models/model_metadata_behavioral.json",
+    "threshold": 0.5796683565499241,
+    "validation_metrics": {
+      "threshold": 0.5796683565499241,
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+      "positive_class": "anomaly",
+      "n_samples": 1350,
+      "n_actual_anomalies": 900,
+      "n_actual_normals": 450,
+      "tp": 729,
+      "tn": 428,
+      "fp": 22,
+      "fn": 171,
+      "confusion_matrix": [
+        [
+          428,
+          22
+        ],
+        [
+          171,
+          729
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.857037037037037,
+      "precision": 0.9707057256990679,
+      "recall": 0.81,
+      "tpr": 0.81,
+      "specificity": 0.9511111111111111,
+      "tnr": 0.9511111111111111,
+      "fpr": 0.04888888888888889,
+      "fnr": 0.19,
+      "f1_score": 0.8831011508176863,
+      "f1": 0.8831011508176863,
+      "balanced_accuracy": 0.8805555555555555,
+      "roc_auc": 0.9623012345679013,
+      "pr_auc": 0.9805660594328603,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    },
+    "scenario_eval_results_path": "reports/metrics/scenario_eval_results.json",
+    "scenario_eval_metrics": {
+      "threshold": 0.5796683565499241,
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+      "positive_class": "anomaly",
+      "n_samples": 1250,
+      "n_actual_anomalies": 750,
+      "n_actual_normals": 500,
+      "tp": 600,
+      "tn": 469,
+      "fp": 31,
+      "fn": 150,
+      "confusion_matrix": [
+        [
+          469,
+          31
+        ],
+        [
+          150,
+          600
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.8552,
+      "precision": 0.9508716323296355,
+      "recall": 0.8,
+      "tpr": 0.8,
+      "specificity": 0.938,
+      "tnr": 0.938,
+      "fpr": 0.062,
+      "fnr": 0.2,
+      "f1_score": 0.8689355539464158,
+      "f1": 0.8689355539464158,
+      "balanced_accuracy": 0.869,
+      "roc_auc": 0.9549199999999999,
+      "pr_auc": 0.9708052491055992,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    },
+    "note": "Trained only on deterministic synthetic local simulation data; never mixed with real CSIC 2010 metrics."
+  },
+  "dependencies": {
+    "requirements_file": "requirements.txt",
+    "pinned_requirements_sha256": "2ae1bde2d1396343ac2fdbb9ffdb8e82240daf7d8500d97b7fe5a77906d9afef",
+    "training_environment_from_artifact_metadata": {
+      "python": "3.13.5",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "joblib": "1.6.0"
+    },
+    "current_environment": {
+      "python": "3.13.5",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "joblib": "1.6.0",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "dataset_and_protocol": {
+    "dataset_audit_path": "reports/metrics/dataset_audit.json",
+    "split_statistics_path": "reports/metrics/split_statistics.json",
+    "evaluation_manifest_path": "reports/metrics/evaluation_manifest.json",
+    "split_counts": {
+      "train": 26991,
+      "validation_normal": 9009,
+      "validation_anomalous": 10095,
+      "validation": 19104,
+      "test_normal": 36000,
+      "test_anomalous": 14970,
+      "test": 50970
+    },
+    "seed": 42,
+    "heldout_test_m20_protocol": "heldout_test_results.json",
+    "m11_protocol": "reports/optimization/m11_protocol.json",
+    "m11_protocol_official_test_used": false
+  },
+  "historical_evidence_files": {
+    "reports/metrics/heldout_test_results.json": "d76a59f6fa8207e392c77a8c8970453afa6032fb1c55781a3afc7fecb19b9ccd",
+    "reports/metrics/scenario_eval_results.json": "f00e541347e3ed85f6530698c278009164964f090a639963d7eb2fc3ddd91a9b",
+    "reports/metrics/validation_results.json": "32856d980fd73ccb9e497fae2121d6fdcc59e1c84964ca8a94d88a5dcf101185",
+    "reports/metrics/evaluation_manifest.json": "775f8a5ebd3d11787ac6a6f2f0856c1a93355657f37d9f7ce97eb1bf7b0d7817",
+    "models/isolation_forest.joblib": "e365698c5ed076367e89e30e17fd609027780048a7172b9cb39f01d89e66ff29",
+    "models/isolation_forest_behavioral.joblib": "c046ac295ccb43e3601bfcd52844317eb1d6e2bd4a0f0069cab076077284f882"
+  },
+  "m11_policy": {
+    "preserve_original_artifacts": true,
+    "preserve_official_test_results_unchanged": true,
+    "default_predictor_unchanged": "core-http-v1 via Predictor",
+    "never_mix_real_and_synthetic_metrics": true,
+    "no_fabricated_metrics": true
+  },
+  "source_validation_summary": {
+    "candidates_evaluated": 36,
+    "best_threshold": 0.5384403345598547,
+    "best_hyperparameters": {
+      "n_estimators": 100,
+      "max_samples": 0.75,
+      "max_features": 0.5,
+      "contamination": "auto",
+      "bootstrap": false,
+      "random_state": 42
+    },
+    "best_validation_metrics": {
+      "threshold": 0.5384403345598547,
+      "score_direction": "higher_is_more_anomalous",
+      "decision_rule": "predicted anomaly iff anomaly_score > threshold (strict)",
+      "positive_class": "anomaly",
+      "n_samples": 19104,
+      "n_actual_anomalies": 10095,
+      "n_actual_normals": 9009,
+      "tp": 2770,
+      "tn": 8781,
+      "fp": 228,
+      "fn": 7325,
+      "confusion_matrix": [
+        [
+          8781,
+          228
+        ],
+        [
+          7325,
+          2770
+        ]
+      ],
+      "confusion_matrix_labels": {
+        "rows": [
+          "normal",
+          "anomaly"
+        ],
+        "columns": [
+          "normal",
+          "anomaly"
+        ]
+      },
+      "accuracy": 0.6046377721943048,
+      "precision": 0.923949299533022,
+      "recall": 0.2743932639920753,
+      "tpr": 0.2743932639920753,
+      "specificity": 0.9746919746919747,
+      "tnr": 0.9746919746919747,
+      "fpr": 0.025308025308025308,
+      "fnr": 0.7256067360079247,
+      "f1_score": 0.42312686168181474,
+      "f1": 0.42312686168181474,
+      "balanced_accuracy": 0.6245426193420249,
+      "roc_auc": 0.7536802144528741,
+      "pr_auc": 0.7836081819780947,
+      "auc_defined": true,
+      "zero_division_policy": "undefined ratios are reported as 0.0"
+    }
+  },
+  "evaluation_manifest_source_summary": {
+    "generated_at_utc": "2026-12-16T16:20:43+00:00",
+    "timings_seconds": {
+      "load_and_core_evaluation_seconds": 22.0149,
+      "behavioral_scenario_evaluation_seconds": 1.3472,
+      "figure_generation_seconds": 13.0941,
+      "metrics_writing_seconds": 0.1484
+    },
+    "separation_policy": "Gerçek CSIC 2010 (core-http-v1) ve sentetik (behavioral-v1) metrikleri ayrı dosyalarda tutulur; tek bir birleşik performans skoru olarak sunulmaz."
+  }
+}
