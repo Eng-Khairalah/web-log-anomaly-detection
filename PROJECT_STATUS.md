@@ -1,6 +1,6 @@
 # PROJECT_STATUS
 
-**Son güncelleme:** 2026-12-16 (M11 devam ediyor — M11.1–M11.2 tamamlandı)
+**Son güncelleme:** 2026-12-17 (M11 tamamlandı — M11.1–M11.7; varsayılan model ve M10 artefaktları değişmedi)
 **Önceki tamamlanan:** M10 — nihai doğrulama, PR #1 ve teslim özeti
 **Aktif dal:** `feature/ml-pipeline`
 **Depo:** https://github.com/Eng-Khairalah/web-log-anomaly-detection (private)
@@ -16,16 +16,28 @@ katmanı sunmak.
 
 ## Güncel Kilometre Taşı
 
-**M10 — Nihai doğrulama, PR ve teslim özeti (tamamlandı)**
-- Yerel son doğrulama: `python -m pytest -q` → **82 passed**; `ruff check .` ve
-  `ruff format --check .` temiz; `reports/person1_report.docx` biçim ve içerik doğrulaması
-  yapıldı.
-- `feature/ml-pipeline` dalı uzak depoya gönderildi; PR #1 `main` hedefine açıldı, birleştirme
-  yapılmadı (otomatik birleştirme yok).
-- GitHub Actions CI iş akışı doğrulanmış çalıştırmalarla yeşil:
-  - `206d20f` → çalıştırma [49845274057](https://github.com/Eng-Khairalah/web-log-anomaly-detection/actions/runs/49845274057) (başarılı)
-  - `fe55f54` → çalıştırma [49848385293](https://github.com/Eng-Khairalah/web-log-anomaly-detection/actions/runs/49848385293) (başarılı)
-  - `6b17ed2` → çalıştırma [49849955887](https://github.com/Eng-Khairalah/web-log-anomaly-detection/actions/runs/49849955887) (başarılı)
+**M11 — Model performans optimizasyonu (tamamlandı)**
+- M10 `core-http-v1` / `1.0.0` varsayılanı, `behavioral-v1` sentetik modeli, `request-schema-v1`,
+  `prediction-result-v1`, M10 artefaktları ve M10 metrik dosyaları **değiştirilmedi**.
+- Sızıntı kontrollü `m11-dev-grouped-v1` protokolü yalnızca M10 geliştirme verisinden türetildi
+  (kanonik/tam kesişim 0; resmi test kesişimi 0); resmi test yalnızca dondurma sonrası betimsel
+  kıyaslamada kullanıldı.
+- İki deneysel aday profili eklendi: `core-http-v2` (`2.0.0-candidate`, şema `1.1`, erişim
+  logu uyumlu) ve `extended-http-v1` (`1.0.0-extended-candidate`, şema `1.1`, açık `body`
+  zorunlu). Adaylar `select_predictor(profile=...)`, `CoreHttpV2Predictor`,
+  `ExtendedHttpPredictor` ile açıkça yüklenir.
+- Sonuçlar: `extended-http-v1` iç gruplanmış değerlendirmede (N=12.887) P 0,7507 / R 0,5561 /
+  F1 0,6389 / FPR 0,1143 / ROC-AUC 0,7022; betimsel resmi testte (N=50.970) P 0,7457 / R 0,5703 /
+  F1 0,6463 / FPR 0,0809 / ROC-AUC 0,8258. `core-http-v2` POST sorununu çözmedi (iç F1 0,4485).
+  Beş araştırma hedefi yalnızca seçim için kullanılan doğrulamada 5/5, doğrulama dışında 0/5'tir.
+- Karar: varsayılan değişmez; `core-http-v2` terfi için önerilmez; `extended-http-v1` gövde
+  sağlanabilen ortamlar için deneysel aday olarak korunur.
+- Yerel doğrulama: `python -m pytest -q` → **107 passed**; `ruff check .` ve
+  `ruff format --check .` temiz; M11 deney betiği çıkış kodu 0 (606,65 sn; 25 çıktı manifest ile
+  doğrulandı); `reports/person1_report.docx` 32 tablo / 18 görsel ile doğrulandı.
+- GitHub Actions CI son çalıştırmaları yeşil; ayrıntı ve bağlantılar M11.7 bölümündedir.
+- `feature/ml-pipeline` dalı `origin/feature/ml-pipeline` ile eşitlendi; PR #1 açık,
+  birleştirilmedi (otomatik birleştirme yok).
 
 ## Tamamlanan Kilometre Taşları
 
@@ -197,8 +209,19 @@ katmanı sunmak.
     (https://github.com/Eng-Khairalah/web-log-anomaly-detection/pull/1), birleştirme
     yapılmadı.
   - CI yeşil: `206d20f` (49845274057), `fe55f54` (49848385293), `6b17ed2` (49849955887).
+- [x] **M11 — Model performans optimizasyonu**
+  - Sızıntı kontrollü `m11-dev-grouped-v1` protokolü, iki deneysel aday profili
+    (`core-http-v2`, `extended-http-v1`; şema `1.1`), 48 adaylık ızgara × 3 profil, 11 varyantlı
+    ablasyon, eşik duyarlılığı, iç gruplanmış değerlendirme + bootstrap, betimsel resmi test,
+    gecikme ölçümü ve 9 Türkçe grafik üretildi. Varsayılan `core-http-v1` / `1.0.0` ve M10
+    artefaktları değiştirilmedi. Ayrıntı: `## M11` aşağıda.
 
-## M11 — Model Performans Optimizasyonu (devam ediyor)
+## M11 — Model Performans Optimizasyonu (tamamlandı)
+
+> **Korunan temel:** Varsayılan `Predictor()` → `models/isolation_forest.joblib` (`core-http-v1`,
+> `1.0.0`, eşik `0.5384403345598547`); `BehavioralPredictor()` → sentetik `behavioral-v1`
+> (`1.0.0-behavioral`, eşik `0.5796683565499241`). M10 artefaktları, `request-schema-v1`,
+> `prediction-result-v1` ve M10 metrik dosyaları değişmedi; adaylar varsayılan yapılmadı.
 
 ### M11.1 — Baseline koruma ve ortam incelemesi (tamamlandı)
 - `AGENTS.md`, `PROJECT_STATUS.md`, proje PDF/çalışma planı, `docs/ARCHITECTURE.md`,
@@ -235,11 +258,139 @@ katmanı sunmak.
   tekrarı; v1'de 13 yüksek korelasyonlu özellik çifti.
 - Doğrulama: script ruff check + format temiz; JSON/markdown üretildi.
 
-### M11.3 — Yeni özellik profilleri ve aday artefaktlar (sıradaki)
-- Planlanan: `core-http-v2` (erişim-logu uyumlu genişletilmiş URL yapısal özellikleri) ve
-  `extended-http-v1` (yalnızca açıkça sağlanan gövde ile çalışan URL + gövde yapısal
-  özellikleri); eski profiller/artefaktlar değiştirilmeden korunur; gövde eksikliğinde
-  `extended-http-v1` açıkça hata verir.
+### M11.3 — Yeni özellik profilleri ve aday artefaktlar (tamamlandı)
+- `src/feature_extractor.py`: eski profiller (`core-http-v1`, `behavioral-v1`, şema `1.0`) ve
+  M10 artefaktları korunarak iki deneysel aday profili şema `1.1` ile eklendi:
+  - `core-http-v2`: `method` + 17 sayısal (18 sütun). `core-http-v1`'e `query_encoded_ratio`,
+    `query_special_char_ratio`, `url_letter_ratio` ekler; standart erişim loglarıyla uyumludur.
+  - `extended-http-v1`: `method` + 23 sayısal (24 sütun). `core-http-v2`'ye `query_entropy`,
+    `query_param_value_length_mean`, `body_encoded_ratio`, `body_special_char_ratio`,
+    `body_non_alnum_ratio_ns`, `body_length` ekler. Gövde özellikleri yalnızca yapısal/
+    istatistikseldir; anahtar kelime/imza kuralı yoktur. İsteklerde `body` açıkça verilmelidir;
+    eksik/`null` `InvalidRequestError`, boş metin `""` geçerlidir.
+- `src/predictor.py`: `CoreHttpV2Predictor` (`2.0.0-candidate`), `ExtendedHttpPredictor`
+  (`1.0.0-extended-candidate`), `PREDICTOR_CLASSES` ve `select_predictor(profile=...)` eklendi;
+  desteklenen profiller `core-http-v1`, `core-http-v2`, `extended-http-v1`, `behavioral-v1`.
+  Varsayılan `Predictor()` değişmedi.
+- Metot bazlı eşik desteği: yalnızca doğrulamada ≥100 normal ve ≥50 anomali desteği olan
+  `GET`/`POST` için ayrı eşik kalibre edilebilir; `PUT`/bilinmeyen metotlar global eşiğe düşer.
+  Karar kuralı her zaman kesin `anomaly_score > threshold`; sonuçta etkin eşik döndürülür.
+- Aday artefaktlar: `models/isolation_forest_core_v2.joblib` (2.250.405 bayt, SHA-256
+  `9c9b0ce15bf4fa76fc41651f4f8f2116e39f547d9b99ddcb80ada42331454809`) +
+  `models/model_metadata_core_v2.json` (15.344 bayt, SHA-256
+  `64ec4b87214ee63ba4a3c1557f130c6c60649864a5edc3ebaf5831e997f8e309`);
+  `models/isolation_forest_extended.joblib` (2.912.438 bayt, SHA-256
+  `bf205b5b10f8e4eb0efeecfe896c85e972c620ec1c115298949f95a090e33d1f`) +
+  `models/model_metadata_extended.json` (15.780 bayt, SHA-256
+  `27b663999d9104af724f003c69f253e90ef464dae584650f0bc1449d1fc15397`).
+- Testler: `tests/test_feature_extractor.py` 36 test (6 yeni); `tests/test_m11_predictors.py`
+  7 yeni test (depoya işlenmiş aday artefakt SHA-256/şema/metot eşikleri, gövde zorunluluğu,
+  varsayılan tahminci değişmezliği); `ruff check` / `ruff format --check` temiz.
+
+### M11.4 — Deney motoru, iç değerlendirme ve görseller (tamamlandı)
+- Kod: `src/m11_protocol.py`, `src/m11_optimization.py`, `src/m11_experiment.py`,
+  `src/m11_plots.py`, `scripts/m11_optimization_experiment.py`; deney kodu commit'i `4113e22`.
+  `python scripts/m11_optimization_experiment.py` → çıkış kodu 0; toplam **606,65 sn**; **25
+  çıktı** `reports/optimization/experiment_manifest.json` içinde LF satır sonuyla ve SHA-256
+  ile doğrulandı (JSON LF düzeltmesi `a473847`); M10 artefakt SHA-256'ları çalıştırma sonunda
+  aynı kaldı.
+- Protokol `m11-dev-grouped-v1` (seed 42): yalnızca M10 geliştirme verisinden `train_normal`
+  20.036 / `val_normal` 8.004 / `val_anomalous` 5.168 / `eval_normal` 7.960 /
+  `eval_anomalous` 4.927; tüm çiftlerde kanonik grup ve tam parmak izi kesişimi 0; resmi test
+  kayıt kesişimi 0. Resmi test yalnızca dondurma sonrası betimsel skorlandı.
+- Izgara: profil başına 48 aday, toplam 144 fit; seçim yalnızca doğrulama PR-AUC (eşitlikte
+  ROC-AUC). Seçilen adaylar: `core-http-v1` refit #11 (`n=100, max_samples=0.75, max_features=0.5`),
+  `core-http-v2` #9 (`100/0.75/0.3`), `extended-http-v1` #10 (`100/0.75/0.4`); hepsinde
+  `contamination="auto"`, `bootstrap=false`, seed 42. Eşikler yalnızca doğrulamada F1'i
+  FPR ≤ 0,05 altında büyükleyecek biçimde kalibre edildi; adaylarda doğrulama F1'i kesin
+  yükselten ve FPR bütçesini aşmayan GET/POST metot eşikleri seçildi.
+- Doğrulama (seçim iyimserliği): `core-http-v1` refit PR-AUC 0,7563 / ROC-AUC 0,8236 / F1 0,4892 /
+  FPR 0,0500; `core-http-v2` 0,7687 / 0,8211 / 0,5010 / 0,0374; `extended-http-v1` 0,8404 /
+  0,8865 / 0,7179 / 0,0476 (P 0,8908, R 0,6012).
+- **İç gruplanmış değerlendirme (N=12.887: 7.960 normal + 4.927 anomali; seçim sonrası ilk temiz
+  ölçüm):**
+  - `extended-http-v1` (method-aware): TP 2.740, TN 7.050, FP 910, FN 2.187; P 0,7507, R 0,5561,
+    F1 0,6389, FPR 0,1143, ROC-AUC 0,7022, PR-AUC 0,7174.
+  - `core-http-v2` (method-aware): TP 1.665, TN 7.127, FP 833, FN 3.262; P 0,6665, R 0,3379,
+    F1 0,4485, FPR 0,1046, ROC-AUC 0,5521, PR-AUC 0,5875 (global eşik F1 0,4706 / FPR 0,0510;
+    method-aware POST eşiği iç POST FPR'ını %35,18'e taşır).
+  - M11 refit `core-http-v1` (global): TP 1.700, TN 7.019, FP 941, FN 3.227; P 0,6437, R 0,3450,
+    F1 0,4493, FPR 0,1182, ROC-AUC 0,6334, PR-AUC 0,6212. M10 temel satırı bu bölümde
+    kontamine olduğundan yalnızca tarihsel referanstır (F1 0,4250 / FPR 0,0271).
+  - `extended-http-v1` temiz refit'e göre F1 +0,1897, R +0,2111, P +0,1070, FPR −0,0039,
+    ROC-AUC +0,0689, PR-AUC +0,0962; FN 3.227 → 2.187 (−1.040, %32,2 azalma).
+  - Bootstrap (1.000 tekrar, seed 42, %95 GA): `extended` F1 [0,6275; 0,6499], R [0,5419;
+    0,5697], P [0,7381; 0,7626], FPR [0,1077; 0,1212], ROC-AUC [0,6921; 0,7120], PR-AUC
+    [0,7077; 0,7273]. Kontamine M10 referansına göre ΔF1 +0,2139 [0,2015; 0,2276], ΔR +0,2744
+    [0,2616; 0,2868], ΔP −0,1147 [−0,1293; −0,0994], ΔFPR +0,0872 [0,0808; 0,0932], ΔPR-AUC
+    +0,0553 [0,0464; 0,0636], ΔROC-AUC 0,0000 [−0,0098; 0,0102] (ROC farkı sıfırı içerir).
+- Metot kırılımı (iç, etkin eşik): `extended` GET R 0,6002 / FPR 0,0466 / P 0,8467 / F1 0,7025 /
+  ROC-AUC 0,7492; POST R 0,5237 / FPR 0,4097 / P 0,6381 / F1 0,5753 / ROC-AUC 0,6083; PUT
+  0/101 (normal PUT 0, FPR ölçülemez). `core-http-v2` POST R 0,0723 / FPR 0,3518; PUT 0/101.
+  Refit POST R 0,0723 / FPR 0,3518; GET R 0,5585 / FPR 0,0647.
+- **Betimsel resmi test (N=50.970: 36.000 normal + 14.970 anomali; dondurma sonrası,
+  `is_independent_confirmation=false`):** `extended-http-v1` TP 8.537, TN 33.088, FP 2.912,
+  FN 6.433; P 0,7457, R 0,5703, F1 0,6463, FPR 0,0809, doğruluk 0,8167, dengeli doğruluk
+  0,7447, ROC-AUC 0,8258, PR-AUC 0,7255 (POST R 0,5643 / FPR 0,1828; GET R 0,5884 / FPR 0,0518;
+  PUT 7/238). M10 temel F1 0,3977 / FPR 0,0304 birebir yeniden üretildi; `core-http-v2` etkin
+  F1 0,4532 / FPR 0,0702; M11 refit F1 0,4438 / FPR 0,0857.
+- Eşik duyarlılığı (yalnızca doğrulamada global eşik): `extended` %5 FPR bütçesi iç FPR 0,1137
+  (etkin metot eşikleriyle 0,1143), betimsel resmi test FPR 0,0809; %3 bütçesiyle iç FPR 0,0319,
+  F1 0,6052; refit %5'te iç FPR 0,1182, %3'te 0,0310; `core-http-v2` %5'te 0,0510, %10'da
+  0,5319. Eşikler gruplanmış değerlendirmeye doğrudan taşınmamıştır.
+- Ablasyon (doğrulama, 11 varyant, ortak referans hiperparametreleri `n=100/max_samples=0.75/
+  max_features=0.4`): gövdesiz `core_url5_no_body` F1 0,3944; `core_plus_body4` F1 0,6429;
+  `extended` F1 0,7135 (PR-AUC 0,8404); 4 gövde özelliği en büyük katkıyı sağlar.
+  `query_param_value_length_mean` çıkarıldığında PR-AUC 0,8450'ye yükselirken F1 0,6760'a düşer.
+- Hedef değerlendirmesi (`extended-http-v1`): hedefler P ≥ 0,80, R ≥ 0,60, F1 ≥ 0,65,
+  ROC-AUC ≥ 0,85, FPR ≤ 0,05; doğrulamada 5/5 (seçim iyimserliği), iç değerlendirmede 0/5,
+  betimsel resmi testte 0/5.
+- Gecikme/boyut (200 tekil + 1.000 toplu, 10 tekrar medyan; tek makine): M10 tekil GET 31,799 ms /
+  POST 30,935 ms / 1.000 toplu 122,682 ms (0,1227 ms/kayıt); `core-http-v2` 31,362 / 31,155 /
+  250,875 ms (0,2509 ms/kayıt); `extended` 47,600 / 46,116 / 286,586 ms (0,2866 ms/kayıt).
+- Görseller: `reports/figures/optimization/` altında 9 Türkçe PNG; başlık çakışması düzeltmesi
+  `964a545`; `threshold_sensitivity.png` kırpılma düzeltmesi (`src/m11_plots.py` dinamik y-limiti,
+  `b6f3371`; yeniden üretilen PNG 192.529 bayt, manifest SHA-256
+  `9f6f780f5ef786803cbedf385a39422b029dd2869def8b20a2720df3223f4b00`).
+- Çıktılar: `candidate_selection.json`, `hyperparameter_search.csv`, `feature_ablation.csv`,
+  `threshold_sensitivity.csv/.json`, `internal_eval_results.json` / `internal_eval_summary.csv`,
+  `official_test_descriptive_results.json` / `official_test_descriptive_summary.csv`,
+  `method_detection.csv`, `latency_benchmark.json/.csv`, `experiment_manifest.json`.
+- Testler: `tests/test_m11_optimization.py` 12 yeni test; toplam paket 107 test.
+
+### M11.5 — M11 optimizasyon raporu (tamamlandı)
+- `reports/optimization/M11_OPTIMIZATION_REPORT.md` (10 bölüm, 513 satır) tüm sayıları
+  JSON/CSV çıktılarından ve `experiment_manifest.json`'dan alarak yazıldı; protokol, kök neden,
+  aday profilleri, ablasyon, hiperparametre ızgarası, eşik duyarlılığı, iç değerlendirme,
+  bootstrap, metot kırılımı, betimsel resmi test, hedefler, gecikme, karar, sınırlamalar ve
+  yeniden üretim komutlarını içerir. `core_url5_no_body` kesinlik yuvarlaması `0,9080` →
+  `0,9079` olarak düzeltildi (`71c2bf7`). M10 raporu/artefaktları değiştirilmedi.
+
+### M11.6 — Kişi 1 raporu ve DOCX güncellemesi (tamamlandı)
+- `reports/person1_report.md` 1.383 satıra çıkarıldı; M10 bölümleri korunarak yeni alt bölümler
+  eklendi: §3.7 (profiller/şema/protokol; Tablo 3.5–3.7), §4.8 (M11 deneyleri; Tablo 4.5–4.6,
+  Şekil 4.3), §8.9 (iç gruplanmış değerlendirme + bootstrap; Tablo 8.9–8.10, Şekil 8.8–8.9),
+  §8.10 (metot/eşik duyarlılığı/FN azalması; Tablo 8.11–8.12, Şekil 8.10–8.12), §8.11 (betimsel
+  resmi test + hedefler; Tablo 8.13–8.15, Şekil 8.13), §8.12 (ablasyon/gecikme/sınırlamalar;
+  Tablo 8.16–8.17, Şekil 8.14–8.15), §8.13 (yeniden üretilebilirlik/çıktılar/karar; Tablo 8.18).
+  §8.7 test sayısı 107'ye güncellendi; 18 şekil referansının tamamı çözülüyor.
+- `reports/person1_report.docx` `python scripts/build_report_docx.py` ile yeniden üretildi:
+  1.607.384 bayt, 32 tablo (241 satır), 18 gömülü görsel, 38 başlık, A4 210×297 mm, 2,5 cm kenar,
+  Times New Roman 12 pt, 1,5 satır aralığı; yeni başlıklar doğrulandı (commit `0bd745f`).
+
+### M11.7 — Paylaşılan dokümanlar, testler, CI ve PR (tamamlandı)
+- Paylaşılan dokümanlar M11 gerçekleriyle güncellendi: `README.md`, `docs/MODEL_CARD.md`
+  (§3 aday modeller), `docs/ARCHITECTURE.md` (§3.3 protokol, aday artefaktlar, testler),
+  `docs/INTEGRATION_CONTRACT.md` (sözleşme v1 geriye uyumlu; şema `1.1` adaylar, gövde kuralı,
+  §4.5 metot eşikleri), `docs/HANDOFF_PERSON2.md` (§6.4 adaylar, opsiyonel kontrol listesi),
+  `docs/REQUIREMENTS_TRACEABILITY.md` (M11 ek matrisi, 107 test, DOCX 32/18).
+- Yerel doğrulama: `python -m pytest -q` → **107 passed**; `python -m pytest -v` → doğrulandı;
+  `ruff check .` → temiz; `ruff format --check .` → 36 dosya biçimli.
+- Doğrulanan CI çalıştırmaları (GitHub Actions, Python 3.13):
+  - `71c2bf7` → [49900335682](https://github.com/Eng-Khairalah/web-log-anomaly-detection/actions/runs/49900335682) (CI, başarılı) ve [49900351981](https://github.com/Eng-Khairalah/web-log-anomaly-detection/actions/runs/49900351981) (PR, başarılı)
+  - Önceki M11 commit'leri `cd65d4f`, `208f11f`, `b6f3371`, `0bd745f` de yeşil doğrulandı.
+- Son paylaşılan doküman commit'i `origin/feature/ml-pipeline` dalına gönderildi; PR #1 açık,
+  hedef `main`, birleştirilmedi. PR gövdesi M11 kapsamı ve sayılarıyla güncellendi.
 
 ## Bekleyen Kilometre Taşları (Kişi 1 kapsamı dışı)
 
@@ -268,6 +419,12 @@ katmanı sunmak.
 - M10: `python -m pytest -q` → 82 passed; `ruff check .` → All checks passed;
   `ruff format --check .` → 27 files already formatted; `git status` temiz; CI `fe55f54`
   (49848385293) ve `6b17ed2` (49849955887) başarılı.
+- M11: `python scripts/m11_optimization_experiment.py` → çıkış kodu 0 (606,65 sn; 25 çıktı);
+  `pytest -q` → 107 passed (son doğrulama: `pytest -v` → 107 passed);
+  `ruff check .` → All checks passed; `ruff format --check .` → 36 dosya biçimli;
+  `python scripts/build_report_docx.py` → 1.607.384 bayt / 32 tablo / 18 görsel; M10 birincil ve
+  davranışsal artefakt SHA-256'ları değişmedi. CI `71c2bf7` → 49900335682 ve 49900351981
+  başarılı; paylaşılan doküman commit'i için CI doğrulaması M11.7 bölümündedir.
 - M0 doğrulaması: `.venv` içinde kütüphane importları ve scikit-learn 1.10 Isolation Forest skor
   semantiği (`-score_samples`, `offset_`, `contamination` etkisizliği) çalıştırılarak doğrulandı.
 
